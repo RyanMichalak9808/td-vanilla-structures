@@ -9,4 +9,9 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'td-vast-structures'
+rootProject.name = 'td-mods'
+
+// Shared library (nested into both mods via jar-in-jar) and the two mods built on it.
+include 'td-core'
+include 'td-vast-structures'
+include 'td-expeditions'

@@ -1,0 +1,19 @@
+{
+  "feature": "td_expeditions:cliff_mine_entrance",
+  "placement": [
+    {
+      "type": "td_expeditions:expedition_placement",
+      "expedition": "cliff_mine_entrance",
+      "spacing": 28,
+      "separation": 7,
+      "salt": 520913377
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

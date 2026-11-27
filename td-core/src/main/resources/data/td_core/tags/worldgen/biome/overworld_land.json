@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#td_core:overworld_inland",
+    "#minecraft:is_beach",
+    "minecraft:stony_shore",
+    "minecraft:mushroom_fields"
+  ]
+}

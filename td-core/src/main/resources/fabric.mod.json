@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "td_core",
+  "version": "${version}",
+  "name": "TD Core",
+  "description": "Shared worldgen library for the Terrain Diffusion add-on mods: 3D structure placement with rotation, foundations, air carving and weathered palettes, site surveying, and Terrain Diffusion world detection.",
+  "authors": ["RyanMichalak9808"],
+  "contact": {
+    "sources": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "issues": "https://github.com/RyanMichalak9808/td-vanilla-structures/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "custom": {
+    "modmenu": { "badges": ["library"] }
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25"
+  }
+}

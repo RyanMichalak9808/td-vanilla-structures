@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "td_expeditions",
+  "version": "${version}",
+  "name": "Terrain Diffusion Expeditions",
+  "description": "Six procedural 3D expedition structures (observatories, cliff mines, lumber mills, canyon barricades, highland cairns and leviathan excavations) that generate only in Terrain Diffusion worlds.",
+  "authors": ["RyanMichalak9808"],
+  "contact": {
+    "homepage": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "sources": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "issues": "https://github.com/RyanMichalak9808/td-vanilla-structures/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.tdexpeditions.TdExpeditions"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "td_core": ">=${td_core_version}"
+  },
+  "suggests": {
+    "terrain-diffusion-mc": "*",
+    "td_vast_structures": "*"
+  }
+}

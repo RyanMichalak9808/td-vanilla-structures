@@ -1,0 +1,19 @@
+{
+  "feature": "td_expeditions:sky_watcher_observatory",
+  "placement": [
+    {
+      "type": "td_expeditions:expedition_placement",
+      "expedition": "sky_watcher_observatory",
+      "spacing": 48,
+      "separation": 12,
+      "salt": 714230881
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

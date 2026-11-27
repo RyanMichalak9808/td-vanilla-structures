@@ -1,0 +1,19 @@
+{
+  "feature": "td_expeditions:canyon_barricade",
+  "placement": [
+    {
+      "type": "td_expeditions:expedition_placement",
+      "expedition": "canyon_barricade",
+      "spacing": 30,
+      "separation": 7,
+      "salt": 902317455
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

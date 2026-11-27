@@ -1,0 +1,19 @@
+{
+  "feature": "td_expeditions:leviathan_ribcage",
+  "placement": [
+    {
+      "type": "td_expeditions:expedition_placement",
+      "expedition": "leviathan_ribcage",
+      "spacing": 52,
+      "separation": 13,
+      "salt": 631558207
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
