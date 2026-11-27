@@ -43,7 +43,8 @@ public record SkyWatcherObservatoryFeature() implements ExpeditionFeature {
     public static final MapCodec<SkyWatcherObservatoryFeature> CODEC = MapCodec.unit(SkyWatcherObservatoryFeature::new);
 
     private static final int MIN_Y = 125;
-    private static final int MAX_SLOPE = 10;
+    /** Steep summits are fine: the foundation skirt (up to 32 deep) props up the low side. */
+    private static final int MAX_SLOPE = 18;
     private static final int TOWER_TOP = 8;
     private static final int DECK_Y = 9;
     private static final int[][] PILLARS = {{5, 0}, {-5, 0}, {0, 5}, {0, -5}, {4, 3}, {-3, 4}, {-4, -3}, {3, -4}};
