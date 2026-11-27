@@ -20,7 +20,8 @@ you simply get broader, denser vanilla structures and explorer camps.
 ## Installation
 
 1. Install Fabric Loader for Minecraft 26.3 and put Fabric API in your `mods` folder.
-2. Drop `td-vast-structures-<version>+26.3.jar` into `mods`.
+2. Download the jar from the [`releases/`](releases/) folder (for example
+   [`td-vast-structures-1.0.0+26.3.jar`](releases/td-vast-structures-1.0.0+26.3.jar)) and drop it into `mods`.
 3. Create a world (ideally with the Terrain Diffusion world preset).
 
 No datapack install is needed. The mod ships a built-in datapack that is **always enabled** on every world.
