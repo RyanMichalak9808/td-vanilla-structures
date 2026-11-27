@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:taiga",
+    "#minecraft:is_taiga",
+    "minecraft:windswept_forest",
+    {
+      "id": "terrain-diffusion-mc:taiga_sparse",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "td_vast_structures",
+  "version": "${version}",
+  "name": "Terrain Diffusion Vast Structures",
+  "description": "Populates vast, realistic Terrain Diffusion landscapes with vanilla structures (broader biomes, proper foundations on steep terrain, denser spacing) plus rare surface explorer camps with supply barrels.",
+  "authors": [
+    "RyanMichalak9808"
+  ],
+  "contact": {
+    "homepage": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "sources": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "issues": "https://github.com/RyanMichalak9808/td-vanilla-structures/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.tdvaststructures.TDVastStructures"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25"
+  },
+  "suggests": {
+    "terrain-diffusion-mc": "*"
+  }
+}

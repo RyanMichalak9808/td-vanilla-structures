@@ -1,0 +1,79 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = "${project.mod_version}+${project.minecraft_version}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Loom adds the Minecraft, Fabric and Mojang library repositories automatically.
+}
+
+loom {
+    mods {
+        "td_vast_structures" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // Minecraft 26.1+ ships unobfuscated (Mojang names), so no mappings dependency.
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+    def expandProps = [
+            "version"          : project.version,
+            "minecraft_version": project.minecraft_version,
+            "loader_version"   : project.loader_version
+    ]
+    inputs.properties expandProps
+    filteringCharset = "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand expandProps
+    }
+}
+
+def targetJavaVersion = 25
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release.set(targetJavaVersion)
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(targetJavaVersion)
+    targetCompatibility = JavaVersion.toVersion(targetJavaVersion)
+    withSourcesJar()
+}
+
+
+// Let `./gradlew runServer` read console commands from stdin (handy for /place and /locate testing).
+tasks.matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+}
+
+jar {
+    def archivesName = project.base.archivesName
+    inputs.property "archivesName", archivesName
+    from("LICENSE") {
+        rename { "${it}_${archivesName.get()}" }
+    }
+}
