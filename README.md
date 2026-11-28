@@ -6,7 +6,7 @@ Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 | Mod | Jar | In short |
 |---|---|---|
 | [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.4+26.3.jar`](releases/td-vast-structures-1.0.4+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
-| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.0+26.3.jar`](releases/td-expeditions-1.3.0+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
+| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.1+26.3.jar`](releases/td-expeditions-1.3.1+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
 
 Install either mod or both. They share a library, **TD Core** (`td_core`), which is nested inside each jar, so you never
 install it separately. With both installed, Fabric loads one copy (the newest).
@@ -435,10 +435,17 @@ wonder reward is **Mending II**.
 | Grand Mountain Archive | `chests/archive_reliquary` | **Codex of the High Archivist**: enchanted book, Mending II, Protection IV, Swift Sneak III | Beacon, Silence and Spire armor trims, 1–2 Mending II books, Enchanted Golden Apple, 1–2 rare music discs (Otherside, Pigstep, Relic, 5, Creator), emerald blocks, experience bottles, enchanted books |
 | Dwarven Kingdom | `chests/dwarven_treasury` | **Arken-Pick of the Deep**: netherite pickaxe, Efficiency VI, Fortune IV, Unbreaking IV, Mending II | 2 Netherite Ingots, Netherite Upgrade template, Fortune III and Sharpness V books, Mending II book, Enchanted Golden Apple, gold, diamond, emerald and raw-gold blocks |
 
-> **About Mending II:** the loot stores Mending at level 2 exactly as specified. In vanilla 26.3, Mending's
-> repair rate is a flat multiplier that does not scale with level, so Mending II repairs exactly like Mending I.
-> Anvils also cap it back to level I if you combine it with other Mending items. The other above-maximum levels (Feather
-> Falling V, Unbreaking IV, Efficiency VI, Fortune IV, Impaling V) do have stronger effects.
+**Mending II is real, and exclusive to the wonders.**
+- **Repair rate:** Mending I repairs 2 durability per experience point, as in vanilla. Mending II repairs **4**,
+  twice as much. Expeditions scales Mending's repair factor with level by overriding `minecraft:mending`;
+  level I is unchanged.
+- **Where to get it:** Mending's maximum level stays 1, so enchanting tables, librarian trades, fishing and random
+  loot only ever give Mending I. The wonder vaults are the only source of Mending II.
+- **Anvils:** applying a Mending II book or item keeps Mending II, where vanilla would clamp it to I. Combining two
+  Mending I items still gives Mending I, and two Mending II items give II, never III.
+
+Other above-maximum levels on the artifacts (Feather Falling V, Unbreaking IV, Efficiency VI, Fortune IV, Impaling V)
+work through vanilla's own level scaling. Anvils still clamp those to the vanilla maximum if you combine them.
 
 #### Clue books
 Clues are signed, written books (*by A Wandering Cartographer*) that name one wonder and hold **one** fragment of
@@ -658,6 +665,8 @@ To refresh `releases/` with the current drop-in jars:
 - Loot and guardians:
   - each vault holds exactly one title artifact;
   - every Mending reward is Mending II;
+  - Mending II repairs twice as much as Mending I while Mending's maximum level stays 1;
+  - the anvil keeps Mending II but never forges it from two Mending I items;
   - every other chest gains its clue pool;
   - bosses have their specified health and knockback resistance, goons stay within 35–45 HP, and waves follow the
     75/50/25% thresholds.

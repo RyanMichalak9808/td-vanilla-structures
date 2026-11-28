@@ -430,6 +430,34 @@ class WonderTest {
     }
 
     @Test
+    void mendingTwoRepairsTwiceAsMuchButCannotBeObtainedNormally() throws IOException {
+        JsonObject mending;
+        try (InputStream in = WonderTest.class.getResourceAsStream("/data/minecraft/enchantment/mending.json")) {
+            assertNotNull(in);
+            mending = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+        // Max level stays 1: tables, trades and random loot can only give Mending I.
+        assertEquals(1, mending.get("max_level").getAsInt());
+        JsonElement factor = mending.getAsJsonObject("effects").getAsJsonArray("minecraft:repair_with_xp").get(0)
+                .getAsJsonObject().getAsJsonObject("effect").get("factor");
+        net.minecraft.world.item.enchantment.LevelBasedValue value = net.minecraft.world.item.enchantment.LevelBasedValue.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, factor).getOrThrow();
+        assertEquals(2.0F, value.calculate(1), "Mending I must stay vanilla");
+        assertEquals(4.0F, value.calculate(2), "Mending II repairs twice as much per experience point");
+    }
+
+    @Test
+    void anvilKeepsMendingTwoButNeverForgesIt() {
+        // Vanilla clamps every anvil result to max level 1.
+        assertEquals(1, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 1, 1), "I + I must not become II");
+        assertEquals(2, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 0, 2), "a Mending II book applied to a tool");
+        assertEquals(2, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 2, 1), "II + I keeps II");
+        assertEquals(2, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 2, 2), "II + II stays II, never III");
+        assertEquals(1, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 0, 1));
+        assertEquals(0, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(0, 2, 0), "no Mending on the result: untouched");
+    }
+
+    @Test
     void guardianWavesFollowTheThresholds() {
         assertFalse(GuardianBossController.waveDue(0.80F, 0));
         assertTrue(GuardianBossController.waveDue(0.75F, 0));

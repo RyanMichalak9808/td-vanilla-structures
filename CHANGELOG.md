@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-28: Terrain Diffusion Expeditions 1.3.1
+
+### Changed
+- **Mending II is now stronger than Mending I:** it repairs 4 durability per experience point instead of 2.
+  Expeditions overrides `minecraft:mending` so its repair factor scales with level; Mending I is unchanged.
+- **Mending II stays exclusive to the One-Per-World Wonders.** Mending's maximum level is still 1, so enchanting
+  tables, villager trades and random loot only give Mending I.
+
+### Fixed
+- Anvils no longer reduce Mending II to Mending I. A result keeps the highest Mending level of its inputs, so two
+  Mending I items still give I, and two Mending II items give II, never III.
+
 ## 2026-11-28: Terrain Diffusion Expeditions 1.3.0, TD Core 1.3.0, Vast Structures 1.0.4
 
 Version note: this release was requested as 1.2.0, but 1.2.0 jars were already published in `releases/`, so it ships
@@ -54,8 +66,8 @@ as **1.3.0** to keep versions unique. TD Core moves to 1.3.0 with it.
 
 ### Notes
 - All ten existing Expeditions structures generate block-for-block as before (checked against pre-change dumps).
-- Mending II is stored at level 2 as requested. In vanilla, Mending's repair rate does not scale with level, so it
-  repairs like Mending I, and anvils cap it back to I.
+- Mending II is stored at level 2 as requested. In 1.3.0 it still repaired like Mending I, and anvils capped it back
+  to I; 1.3.1 fixes both.
 
 ## 2026-11-28: Terrain Diffusion Expeditions 1.2.0, TD Core 1.2.0, Vast Structures 1.0.3
 
