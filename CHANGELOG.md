@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-28: Terrain Diffusion Expeditions 1.3.2
+
+### Changed
+- **Anvils keep every above-maximum enchantment level, not just Mending II.** Each enchantment on an anvil result
+  keeps the highest level it already had on either input, so the wonder rewards are no longer downgraded:
+  - Feather Falling V, Unbreaking IV, Efficiency VI, Fortune IV and Impaling V now survive anvil repairs and
+    combinations;
+  - an anvil still never raises a level past the vanilla maximum: two Unbreaking IV items give IV, never V;
+  - combining at or below the maximum is unchanged.
+
 ## 2026-11-28: Terrain Diffusion Expeditions 1.3.1
 
 ### Changed

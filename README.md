@@ -6,7 +6,7 @@ Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 | Mod | Jar | In short |
 |---|---|---|
 | [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.4+26.3.jar`](releases/td-vast-structures-1.0.4+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
-| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.1+26.3.jar`](releases/td-expeditions-1.3.1+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
+| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.2+26.3.jar`](releases/td-expeditions-1.3.2+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
 
 Install either mod or both. They share a library, **TD Core** (`td_core`), which is nested inside each jar, so you never
 install it separately. With both installed, Fabric loads one copy (the newest).
@@ -441,11 +441,23 @@ wonder reward is **Mending II**.
   level I is unchanged.
 - **Where to get it:** Mending's maximum level stays 1, so enchanting tables, librarian trades, fishing and random
   loot only ever give Mending I. The wonder vaults are the only source of Mending II.
-- **Anvils:** applying a Mending II book or item keeps Mending II, where vanilla would clamp it to I. Combining two
-  Mending I items still gives Mending I, and two Mending II items give II, never III.
+**Anvils keep above-maximum levels.** Vanilla anvils clamp every enchantment to its maximum level. That would
+silently downgrade the wonder rewards: Mending II, Feather Falling V, Unbreaking IV, Efficiency VI, Fortune IV and
+Impaling V. With Expeditions, each enchantment on an anvil result keeps the highest level it already had on either
+input, and never goes higher:
 
-Other above-maximum levels on the artifacts (Feather Falling V, Unbreaking IV, Efficiency VI, Fortune IV, Impaling V)
-work through vanilla's own level scaling. Anvils still clamp those to the vanilla maximum if you combine them.
+| Combine | Vanilla | With Expeditions |
+|---|---|---|
+| Mending II book + any tool | Mending I | **Mending II** |
+| Mending I + Mending I | Mending I | Mending I (you can't make II) |
+| Mending II + Mending II | Mending I | Mending II (never III) |
+| Unbreaking IV tool + material (repair) | Unbreaking III | **Unbreaking IV** |
+| Unbreaking IV + Unbreaking IV | Unbreaking III | Unbreaking IV (never V) |
+| Efficiency VI + Efficiency V book | Efficiency V | **Efficiency VI** |
+| Sharpness III + Sharpness III | Sharpness IV | Sharpness IV (normal combining is unchanged) |
+
+This applies to every enchantment, so other above-maximum items (for example, from commands) are kept too. Above
+the vanilla maximum, anvils never raise a level, only preserve it.
 
 #### Clue books
 Clues are signed, written books (*by A Wandering Cartographer*) that name one wonder and hold **one** fragment of
@@ -666,7 +678,8 @@ To refresh `releases/` with the current drop-in jars:
   - each vault holds exactly one title artifact;
   - every Mending reward is Mending II;
   - Mending II repairs twice as much as Mending I while Mending's maximum level stays 1;
-  - the anvil keeps Mending II but never forges it from two Mending I items;
+  - anvils keep above-maximum levels (Mending II, Unbreaking IV, ...) but never raise a level past the vanilla
+    maximum;
   - every other chest gains its clue pool;
   - bosses have their specified health and knockback resistance, goons stay within 35–45 HP, and waves follow the
     75/50/25% thresholds.

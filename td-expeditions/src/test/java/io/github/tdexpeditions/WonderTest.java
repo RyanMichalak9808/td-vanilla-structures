@@ -447,14 +447,18 @@ class WonderTest {
     }
 
     @Test
-    void anvilKeepsMendingTwoButNeverForgesIt() {
-        // Vanilla clamps every anvil result to max level 1.
-        assertEquals(1, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 1, 1), "I + I must not become II");
-        assertEquals(2, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 0, 2), "a Mending II book applied to a tool");
-        assertEquals(2, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 2, 1), "II + I keeps II");
-        assertEquals(2, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 2, 2), "II + II stays II, never III");
-        assertEquals(1, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(1, 0, 1));
-        assertEquals(0, io.github.tdexpeditions.enchant.MendingTwo.anvilLevel(0, 2, 0), "no Mending on the result: untouched");
+    void anvilKeepsAboveMaxLevelsButNeverForgesThem() {
+        // Vanilla clamps every anvil result to the enchantment's max level (Mending 1, Unbreaking 3, Efficiency 5...).
+        assertEquals(1, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(1, 1, 1), "Mending I + I must not become II");
+        assertEquals(2, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(1, 0, 2), "a Mending II book applied to a tool");
+        assertEquals(2, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(1, 2, 1), "Mending II + I keeps II");
+        assertEquals(2, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(1, 2, 2), "Mending II + II stays II, never III");
+        assertEquals(4, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(3, 4, 0), "Unbreaking IV survives a repair");
+        assertEquals(4, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(3, 4, 4), "Unbreaking IV + IV stays IV, never V");
+        assertEquals(3, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(3, 3, 3), "Unbreaking III + III stays III");
+        assertEquals(6, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(5, 6, 5), "Efficiency VI + V keeps VI");
+        assertEquals(4, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(4, 3, 3), "normal combining is unchanged");
+        assertEquals(0, io.github.tdexpeditions.enchant.AnvilLevels.anvilLevel(0, 2, 0), "dropped enchantments stay dropped");
     }
 
     @Test
