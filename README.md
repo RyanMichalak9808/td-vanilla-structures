@@ -5,8 +5,8 @@ Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 
 | Mod | Jar | In short |
 |---|---|---|
-| [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.3+26.3.jar`](releases/td-vast-structures-1.0.3+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
-| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.2.0+26.3.jar`](releases/td-expeditions-1.2.0+26.3.jar) | **Ten new structures**: four multi-chunk megastructures and six smaller ones. Generates **only in Terrain Diffusion worlds** by default. |
+| [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.4+26.3.jar`](releases/td-vast-structures-1.0.4+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
+| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.0+26.3.jar`](releases/td-expeditions-1.3.0+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
 
 Install either mod or both. They share a library, **TD Core** (`td_core`), which is nested inside each jar, so you never
 install it separately. With both installed, Fabric loads one copy (the newest).
@@ -32,8 +32,8 @@ install it separately. With both installed, Fabric loads one copy (the newest).
 
 | Command | Works with | What it does |
 |---|---|---|
-| `/locate structure <id>` | vanilla structures; Expeditions megastructures | Finds the nearest one. Feature structures (the six smaller Expeditions structures and the explorer camp) can't be located; that's a vanilla limitation for features. |
-| `/place structure <id> [pos]` | vanilla structures; Expeditions megastructures | Generates one at the chunk of `pos`, if its planner finds suitable terrain there. |
+| `/locate structure <id>` | vanilla structures; Expeditions megastructures and wonders | Finds the nearest one. Feature structures (the six smaller Expeditions structures and the explorer camp) can't be located; that's a vanilla limitation for features. |
+| `/place structure <id> [pos]` | vanilla structures; Expeditions megastructures | Generates one at the chunk of `pos`, if its planner finds suitable terrain there. Wonders only generate at their one site, so use `/locate` for them. |
 | `/place feature <id> [pos]` | Expeditions feature structures; explorer camp | Builds one near `pos`, if the site meets its terrain rules. |
 | `/loot give @s loot <table>` | every loot table below | Gives you a roll of a chest's loot. |
 | `/datapack list enabled` | Vast Structures | Shows the built-in pack `td_vast_structures:vast_structures` (always enabled). |
@@ -41,6 +41,10 @@ install it separately. With both installed, Fabric loads one copy (the newest).
 All IDs:
 
 ```
+# Expeditions One-Per-World Wonders (/locate structure)
+td_expeditions:isle_of_berk             td_expeditions:atlas_monolith
+td_expeditions:grand_mountain_archive   td_expeditions:dwarven_kingdom
+
 # Expeditions megastructures (/locate structure, /place structure)
 td_expeditions:great_hall          td_expeditions:titans_stairway
 td_expeditions:valley_aqueduct     td_expeditions:caldera_colosseum
@@ -54,6 +58,8 @@ td_expeditions:highland_cairn            td_expeditions:leviathan_ribcage
 td_vast_structures:explorer_camp
 
 # Loot tables (/loot give @s loot ...)
+td_expeditions:chests/berk_chieftain_vault  td_expeditions:chests/celestial_vault
+td_expeditions:chests/archive_reliquary     td_expeditions:chests/dwarven_treasury
 td_expeditions:chests/great_hall_vault   td_expeditions:chests/sky_citadel
 td_expeditions:chests/aqueduct_fortress  td_expeditions:chests/colosseum_vault
 td_expeditions:chests/observatory        td_expeditions:chests/cliff_mine
@@ -141,7 +147,10 @@ Spacing and separation (in chunks) are about 30% lower, so vast terrain has stea
 
 **Mod ID:** `td_expeditions`. **Works in:** Terrain Diffusion worlds only, by default.
 
-Ten new structures in two kinds:
+Fourteen new structures in three kinds:
+- **Four One-Per-World Wonders:** colossal structures that exist at most once per world, at least 4,500 blocks from
+  spawn, each held by a boss who summons reinforcements and each holding one named title artifact. Clue books found
+  in the other structures lead to them.
 - **Four megastructures:** real multi-chunk Minecraft structures, generated chunk by chunk like villages. You can
   `/locate` them.
 - **Six feature structures:** smaller builds that fit within a few chunks.
@@ -304,6 +313,154 @@ use four rules:
    vault over the whole rear half.
 4. **Slope-stepping village:** each building samples its own terrain height and stands on log stilts down to the rock.
 
+### One-Per-World Wonders
+
+<table>
+<tr>
+<td><img src="docs/previews/isle_of_berk.png" alt="Isle of Berk" width="420"></td>
+<td><img src="docs/previews/atlas_monolith.png" alt="Atlas Holding the World" width="420"></td>
+</tr>
+</table>
+
+*Previews: elevations and plan view of the blocks each wonder places, on synthetic test terrain.*
+
+Each wonder generates **at most once per world**. Its site is chosen from the world seed alone:
+
+1. A starting angle and a starting radius of at least `minWonderDistanceFromOrigin` (4,500 blocks; plus up to 1,500
+   more) are derived from `worldSeed ^ wonderId.hashCode()`.
+2. A background search walks outward along an Archimedean spiral (its radius only ever grows) sampling the terrain
+   every ~190 blocks, out to at least 25,000 blocks, until a site meets the wonder's terrain rules.
+3. The site is saved in the world (`data/td_core/unique_wonders.dat`), so it never moves, even if you change the
+   config or update the mod later. The search runs once per world.
+
+`/locate structure td_expeditions:<wonder>` answers as soon as the search has finished (in testing on vanilla terrain: 1–2 s
+after the world loads for Berk and Atlas, 10–20 s for the mountain wonders). Until then, and in a
+world where a wonder found no suitable site, it reports that nothing was found. Chunk generation never waits for a
+search except for chunks beyond its current search radius.
+
+| Wonder | Terrain rule | Size |
+|---|---|---|
+| Isle of Berk (`isle_of_berk`) | Deep open ocean: every sampled point of a 110×110 footprint is water at least 22 blocks deep. | 110×110 island, from the ocean floor to Y 135 |
+| Atlas Holding the World (`atlas_monolith`) | An ocean basin or plateau with its surface at Y 62–95, at most 5 blocks of relief over 75×75 (a flooded basin may be at most 20 blocks deep). | 61×76 plinth; 185 blocks tall |
+| Grand Mountain Archive (`grand_mountain_archive`) | A cliff whose foot is at Y ≥ 135, open air in front, and at least 50 blocks of mountain behind the facade. | 32×26 colonnade, 36×44×26 library, reliquary; about 36×90 |
+| Dwarven Kingdom (`dwarven_kingdom`) | A mountain face whose foot is at Y 85–140, open air in front, and at least 65 blocks of mountain behind the gate. | 35×28 gatehouse, 38×56×22 hall, foundry, treasury; about 58×90 |
+
+All subterranean halls use the same 3-block cave-proof shell as the megastructures.
+
+#### Isle of Berk (`td_expeditions:isle_of_berk`)
+A craggy basalt, deepslate and stone island raised from the ocean floor (around Y 30) to twin snow-capped crags at
+Y 135, with a grassy plateau around them.
+- A spruce harbor pier at sea level (Y 63) with a T-head and mooring posts, and a lantern-lit stair cut up through
+  the plateau.
+- Six Nordic longhouses on stilts around the slopes, with villagers (fisherman, farmer, armorer, shepherd,
+  leatherworker, weaponsmith) and two iron golems.
+- A Great Hall carved into the saddle between the crags, behind dragon totems, with ram totems at the top of the
+  harbor stair. Inside: spruce pillars, a fire pit, long tables, banners, the Chieftain's dais and throne, and the
+  vault behind it.
+- **Boss:** *Draugr Jarl Skallagrim* (Drowned, 260 HP, knockback resistance 0.85, Protection IV diamond armor,
+  Impaling V + Channeling trident). **Guards:** 5 *Berserker Draugr* (Husks and Drowned, 80 HP, Protection III
+  diamond armor, Sharpness IV diamond swords or Impaling tridents). **Waves:** *Drowned Shield-Maidens*, *Drowned
+  Spear-Throwers* and *Draugr Husks*.
+
+#### Atlas Holding the World (`td_expeditions:atlas_monolith`)
+A kneeling titan of stone bricks, tuff and oxidized copper, 185 blocks from his plinth to the treetops, bracing a
+48-block world-sphere on his shoulders and raised hands.
+- The sphere is wrapped in seas, continents, deserts and polar ice, girdled by raised gold meridian and equator
+  bands, and streaked with four glass-sealed waterfalls running from the lake on its floating crown island.
+- A 61×76 stepped plinth with a gold inlay ring and four copper-banded Sky-Pillars crowned with braziers.
+- **The climb:** a door in the kneeling knee opens onto a spiral stair up the thigh, a chamber in the pelvis, a
+  spiral up the torso to the shoulders, a ramp along the right upper arm, a ladder up the forearm, and a tunnel through
+  the palm into the **Celestial Core Vault** at the heart of the sphere (Y +146): a starfield of sea lanterns, gold
+  rings and a lodestone.
+- **Boss:** *Aethelon, Warden of the Sphere* (Wither Skeleton, 280 HP, knockback resistance 0.90, Protection IV
+  netherite armor, Sharpness V + Knockback II netherite sword). **Guards:** 4 *Sky-Pillar Sentinels* (2 Strays with
+  Power III + Punch II bows on the plinth, 2 Breezes inside, 75 HP). **Waves:** *Gale-Bound Acolytes* (Breezes and
+  armored Skeletons with Punch I bows).
+
+#### Grand Mountain Archive (`td_expeditions:grand_mountain_archive`)
+A colonnade carved into a high cliff, opening into a mega-library dug deep into the mountain.
+- **Colonnade (32 wide, 26 tall, 26 deep):** stone brick, chiseled tuff and oxidized copper columns, a copper-banded
+  frieze pierced by three stained-glass rose windows, and an inner vaulted hall where librarians work at their
+  lecterns. Two iron golems guard the forecourt, which has a grand stair down the cliff.
+- **Library (36×44×26, three storeys):** bookshelf-lined walls on every storey, two galleries ringing the hall,
+  three catwalks crossing it at the top storey, two spiral stairs, rows of shelf stacks, chain chandeliers, and an
+  enchanting atrium at the center with enough shelves for level 30.
+- **Hidden reliquary:** at the back, a lectern holds *The Archivist's Key*. Turning its page toggles a copper bulb in
+  the wall, whose comparator opens the iron door to the reliquary; turning back closes it.
+- **Boss:** *The Blind Archivist* (Stray, 220 HP, knockback resistance 0.80, Protection IV netherite and diamond
+  armor, Power V + Punch II + Flame bow, Slowness arrows). **Guards:** 5 *Silence-Bound Sentinels* (Strays with
+  Slowness arrows and Wither Skeletons with Sharpness IV diamond swords, 75 HP). **Waves:** *Ink-Bound Sentinels*
+  (armored Strays) and *Ink-Bound Vexes*.
+
+#### Dwarven Kingdom of the Deep Mountain (`td_expeditions:dwarven_kingdom`)
+- **Gatehouse (35 wide, 28 tall):** a deepslate facade with blackstone borders, a 14-block arched gate trimmed in gold
+  and copper with a raised portcullis, gilded runes, magma braziers, and two 24-block dwarf-king statues with braided
+  beards, gold crowns and gold-headed war axes.
+- **Great Pillared Hall (38×56×22):** twelve 3×3 pillars of deepslate and polished andesite with gold capitals, ceiling
+  ribs, two lava channels under iron grates in the floor, chain lanterns, and a gold-and-blackstone throne dais at the
+  far end.
+- **Foundry:** a side hall with blast furnaces, lava cauldrons, anvils, grindstones, smithing tables and a great lava
+  smelter, worked by a toolsmith, an armorer and a weaponsmith.
+- **King's Treasury:** behind iron doors (with a button on each side), mounds of gold, emerald and raw-gold blocks,
+  diamond-block veins in the walls, and the treasury chest.
+- **Boss:** *Thrain, Iron-Bound Vault Warden* (Vindicator, 250 HP, knockback resistance 0.85, Protection IV netherite
+  armor, Sharpness V netherite axe). **Guards:** 4 *Royal Forge-Guards* (Vindicators, 80 HP, Protection III diamond
+  armor, Sharpness IV diamond axes) and a *Rune-Keeper of the Deep* (Evoker). **Waves:** *Deep-Mine Thralls* (armored
+  Vindicators with iron axes, Wither Skeletons with iron pickaxes).
+
+#### Bosses and waves
+Bosses and guards are persistent, show their names, have boosted health, damage, armor, knockback resistance and
+speed, and wear enchanted gear that never drops (drop chance 0). A boss is tagged `td_boss:<wonder>` and guards
+`td_elite:<wonder>`; both carry `td_guardian`.
+
+Every 20 ticks, each loaded boss is checked. It calls a wave when all of these hold:
+- it targets a living, non-creative player within 32 blocks;
+- its health has fallen past the next threshold: **75%, 50%, 25%** (so at most **3 waves**);
+- fewer than 8 goons are nearby;
+- at least 240 ticks (12 s) have passed since its last wave;
+- `bossSummonWaves` is on.
+
+A wave strikes harmless lightning on the boss, bursts soul-fire particles, plays the evoker's summoning sound, and
+spawns **4–6 goons** (35–45 HP, iron or chain armor, iron or diamond weapons, drop chance 0, tagged `td_goon`) around
+it. The number of waves called is stored on the boss, so it carries over a save and reload.
+
+#### Title artifacts and vault loot
+Each wonder's vault holds **exactly one** named title artifact (it sits alone in a one-roll pool). Every Mending on a
+wonder reward is **Mending II**.
+
+| Wonder | Vault loot table | Title artifact | Supporting loot |
+|---|---|---|---|
+| Isle of Berk | `chests/berk_chieftain_vault` | **Storm-Caller of the Deep**: trident, Loyalty III, Channeling, Impaling V, Unbreaking IV, Mending II | Heart of the Sea, 3–8 Nautilus Shells, Enchanted Golden Apple, Mending II book, emerald and gold blocks, prismarine, diamonds, fish |
+| Atlas Holding the World | `chests/celestial_vault` | **Atlas's Sky-Strider Boots**: diamond boots, Feather Falling V, Protection IV, Unbreaking IV, Mending II, +15% movement speed (armor kept) | Elytra (Unbreaking III, Mending II), Nether Star, Lodestone, 1–2 Enchanted Golden Apples, gold blocks, diamonds, fireworks, ender pearls |
+| Grand Mountain Archive | `chests/archive_reliquary` | **Codex of the High Archivist**: enchanted book, Mending II, Protection IV, Swift Sneak III | Beacon, Silence and Spire armor trims, 1–2 Mending II books, Enchanted Golden Apple, 1–2 rare music discs (Otherside, Pigstep, Relic, 5, Creator), emerald blocks, experience bottles, enchanted books |
+| Dwarven Kingdom | `chests/dwarven_treasury` | **Arken-Pick of the Deep**: netherite pickaxe, Efficiency VI, Fortune IV, Unbreaking IV, Mending II | 2 Netherite Ingots, Netherite Upgrade template, Fortune III and Sharpness V books, Mending II book, Enchanted Golden Apple, gold, diamond, emerald and raw-gold blocks |
+
+> **About Mending II:** the loot stores Mending at level 2 exactly as specified. In vanilla 26.3, Mending's
+> repair rate is a flat multiplier that does not scale with level, so Mending II repairs exactly like Mending I.
+> Anvils also cap it back to level I if you combine it with other Mending items. The other above-maximum levels (Feather
+> Falling V, Unbreaking IV, Efficiency VI, Fortune IV, Impaling V) do have stronger effects.
+
+#### Clue books
+Clues are signed, written books (*by A Wandering Cartographer*) that name one wonder and hold **one** fragment of
+its location. Each clue picks uniformly among all enabled wonders whose site is known, so you gather leads for all
+four at once.
+
+| Fragment | Reveals | Found in |
+|---|---|---|
+| I | Only the 8-point direction from (0, 0): *"Seek it far into the North-Western reaches"*. | Feature structures |
+| II | A 1,200-block band on **one** axis. The axis (X or Z) and the band are fixed per world seed and wonder, so every copy agrees and feature structures alone never reveal both coordinates. | Feature structures |
+| III | Which side of zero the **other** axis lies on, the elevation (to 10 blocks) and the terrain type. | Megastructures |
+| IV | The distance from (0, 0), rounded to 500 blocks. | Megastructures |
+
+Each of the six feature-structure chests gains a clue pool with chance `clueDropChanceFeature` (25%) for fragments
+I–II, and each megastructure vault one with chance `clueDropChanceMegastructure` (85%) for fragments III–IV. The rest
+of each existing loot table is unchanged. The loot function is `td_expeditions:inject_wonder_clue`:
+
+```json
+{ "type": "minecraft:item", "name": "minecraft:book",
+  "modifier": { "type": "td_expeditions:inject_wonder_clue", "source": "feature", "fragments": [1, 2] } }
+```
+
 ### Feature structures
 
 <table>
@@ -402,6 +559,16 @@ Created on first launch; new entries are added automatically on upgrade.
     "titans_stairway":   { "enabled": true, "rarityMultiplier": 1.0 },
     "valley_aqueduct":   { "enabled": true, "rarityMultiplier": 1.0 },
     "caldera_colosseum": { "enabled": true, "rarityMultiplier": 1.0 }
+  },
+  "minWonderDistanceFromOrigin": 4500,
+  "clueDropChanceFeature": 0.25,
+  "clueDropChanceMegastructure": 0.85,
+  "bossSummonWaves": true,
+  "wonders": {
+    "isle_of_berk":           { "enabled": true },
+    "atlas_monolith":         { "enabled": true },
+    "grand_mountain_archive": { "enabled": true },
+    "dwarven_kingdom":        { "enabled": true }
   }
 }
 ```
@@ -409,15 +576,19 @@ Created on first launch; new entries are added automatically on upgrade.
 | Option | Effect |
 |---|---|
 | `onlyInTerrainDiffusion` | `false` also generates in other worlds (needed to test with `/place` or `/locate` in a normal world). |
-| `spawnMobs` | The barricade's illagers, and the Great Hall's villagers, iron golems and livestock. |
+| `spawnMobs` | The barricade's illagers; the Great Hall's villagers, iron golems and livestock; the wonders' villagers, golems, bosses and guards. |
 | `trapsEnabled` | The barricade's TNT trap. |
 | `globalSpacingMultiplier`, `spacingMultiplier` | Feature structures only: scales the spacing grid. For example, 2.0 makes cells twice as wide, which gives about a quarter as many structures. |
 | `rarityMultiplier` | Keeps each attempt with probability 1 ÷ multiplier. For example, 2.0 halves the count. |
-| `enabled` | Turns a structure off completely. |
+| `enabled` | Turns a structure off completely. For a wonder, turning it off before its site is resolved stops it existing in that world; once resolved, its saved site is kept (it just stops generating in new chunks). |
+| `minWonderDistanceFromOrigin` | Minimum distance of every wonder from (0, 0) (default 4,500). Read when a world's sites are first resolved. |
+| `clueDropChanceFeature`, `clueDropChanceMegastructure` | Chance (0–1) that a feature-structure chest or a megastructure vault holds a clue book. |
+| `bossSummonWaves` | Wonder bosses call waves of goons at 75%, 50% and 25% health. |
 
 Megastructure spacing is set by vanilla structure sets in `data/td_expeditions/worldgen/structure_set/`, which a data
 pack can override. That keeps `/locate structure` working for them. Biomes come from data-pack-editable tags:
-`#td_expeditions:has_expedition/<id>` and `#td_expeditions:has_megastructure/<id>`.
+`#td_expeditions:has_expedition/<id>`, `#td_expeditions:has_megastructure/<id>` and `#td_expeditions:has_wonder/<id>`.
+Wonders use the one-per-world placement `td_core:unique` in their structure sets.
 
 ---
 
@@ -444,6 +615,16 @@ Everything structural is shared by both mods rather than duplicated:
   - `Builders` (the shared waterwheel);
   - `TerrainDiffusionDetector`, and the shared land biome tags `#td_core:overworld_land`,
     `#td_core:overworld_inland` and `#td_core:terrain_diffusion`.
+- **One-per-world structures (`unique/`):**
+  - the structure placement `td_core:unique` (`{"type": "td_core:unique", "structure": "<id>"}`);
+  - `SpiralSearch`, the seeded outward site search;
+  - `UniqueStructures`, which resolves sites on a background thread when the Overworld loads;
+  - `UniqueWonderRegistry`, the world's saved sites (`data/td_core/unique_wonders.dat`);
+  - a mixin, so `/locate` and exploration maps find the resolved site.
+- **Guardians (`guardian/`):**
+  - `GuardianSpec`, a mob's name, attributes and enchanted gear;
+  - `StructurePlacer3D.spawnGuardianBoss` and `spawnEliteGuard`;
+  - `GuardianBossController`, which runs the boss waves on `END_LEVEL_TICK`.
 
 ## Building from source
 
@@ -468,9 +649,18 @@ To refresh `releases/` with the current drop-in jars:
 `./gradlew build` also runs headless worldgen tests that boot Minecraft's registries with no game or server:
 - Every feature structure is generated across several seeds, checking for runtime errors and that writes stay inside
   the feature area.
-- Every megastructure is planned on synthetic terrain. The test checks that a single-pass build matches the union of
+- Every megastructure and wonder is planned on synthetic terrain. The test checks that a single-pass build matches the union of
   per-chunk builds block for block, that all writes stay inside the measured bounds and the reference range, that the
-  plan survives a save/load round trip, and that flat lowland is rejected.
+  plan survives a save/load round trip, and that unsuitable terrain is rejected.
+- Wonder placement: every wonder resolves deterministically from the seed beyond 4,500 blocks, the spiral never moves
+  inward, and the saved registry refuses a second start.
+- Clues: picks are uniform across wonders, and fragment II always uses one fixed axis per seed and wonder.
+- Loot and guardians:
+  - each vault holds exactly one title artifact;
+  - every Mending reward is Mending II;
+  - every other chest gains its clue pool;
+  - bosses have their specified health and knockback resistance, goons stay within 35–45 HP, and waves follow the
+    75/50/25% thresholds.
 
 To dump the generated structures for review:
 
@@ -490,9 +680,13 @@ To run a dev server (accept the Minecraft EULA in `run/eula.txt` on first launch
 td-core/              Shared library (nested into both mods)
   build/              StructurePlacer3D, BlockPalette, Palettes, SiteSurvey, Builders
   structure/          PlannedStructure, PlannedPiece, StructurePlan(s), TerrainSampler, LocalTerrain
+  unique/             One-per-world placement, spiral site search, saved wonder registry
+  guardian/           Guardian bosses, elite guards and the wave controller
+  mixin/              /locate support for one-per-world placements
   world/              TerrainDiffusionDetector, TdBiomeTags
 td-vast-structures/   Vanilla structure tuning (built-in datapack) and explorer camps
-td-expeditions/       Expeditions: feature structures (world/structure), megastructures (world/mega), config, tests
+td-expeditions/       Expeditions: feature structures (world/structure), megastructures (world/mega),
+                      wonders (world/wonder), clue books (loot), config, tests
 releases/             Ready-to-use mod jars
 build.gradle          Shared build logic for every module; gradle.properties holds all versions
 ```

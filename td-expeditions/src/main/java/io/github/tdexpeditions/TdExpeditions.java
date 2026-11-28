@@ -1,6 +1,8 @@
 package io.github.tdexpeditions;
 
 import io.github.tdexpeditions.config.ExpeditionsConfig;
+import io.github.tdexpeditions.loot.InjectWonderClueFunction;
+import io.github.tdexpeditions.world.wonder.WonderPlans;
 import io.github.tdexpeditions.world.ExpeditionFeatures;
 import io.github.tdexpeditions.world.mega.ExpeditionMegaStructures;
 import net.fabricmc.api.ModInitializer;
@@ -25,6 +27,8 @@ public final class TdExpeditions implements ModInitializer {
         ExpeditionsConfig.load();
         ExpeditionFeatures.register();
         ExpeditionMegaStructures.register();
+        WonderPlans.register();
+        InjectWonderClueFunction.register();
         LOGGER.info("Terrain Diffusion Expeditions initialized (onlyInTerrainDiffusion = {})",
                 ExpeditionsConfig.get().onlyInTerrainDiffusion);
     }

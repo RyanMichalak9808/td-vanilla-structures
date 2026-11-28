@@ -86,6 +86,23 @@
           "weight": 4
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "td_expeditions:inject_wonder_clue",
+            "source": "feature",
+            "fragments": [
+              1,
+              2
+            ]
+          }
+        }
+      ]
     }
   ],
   "random_sequence": "td_expeditions:chests/observatory"

@@ -5,6 +5,58 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-28: Terrain Diffusion Expeditions 1.3.0, TD Core 1.3.0, Vast Structures 1.0.4
+
+Version note: this release was requested as 1.2.0, but 1.2.0 jars were already published in `releases/`, so it ships
+as **1.3.0** to keep versions unique. TD Core moves to 1.3.0 with it.
+
+### Added
+- **Four One-Per-World Wonders** in Expeditions. Each generates at most once per world, at least 4,500 blocks from
+  spawn, only in Terrain Diffusion worlds by default:
+  - **Isle of Berk:** a 110-block basalt and deepslate island raised from the deep ocean floor to twin crags at
+    Y 135, with a harbor pier, longhouses on stilts, villagers and golems, and a Great Hall with dragon and ram totems.
+  - **Atlas Holding the World:** a 185-block kneeling titan bracing a 48-block world-sphere with gold meridian bands,
+    glass-sealed waterfalls and a crown island. An internal climb runs through the leg, torso and arm to the
+    Celestial Core Vault.
+  - **Grand Mountain Archive:** a cliffside colonnade with three rose windows and a three-storey vaulted library with
+    galleries, catwalks, spiral stairs and an enchanting atrium. A lectern opens the hidden reliquary.
+  - **Dwarven Kingdom:** a gatehouse with two dwarf-king statues, a pillared hall with gold capitals and lava grates,
+    a foundry with smiths, a throne, and the King's Treasury behind iron doors.
+- **Guardian bosses:** each wonder has a named boss and elite guards with boosted attributes and enchanted gear that
+  never drops. Bosses call up to three waves of 4–6 goons, at 75%, 50% and 25% health.
+- **Title artifacts:** each wonder vault holds exactly one, with Mending II:
+  - Storm-Caller of the Deep;
+  - Atlas's Sky-Strider Boots;
+  - Codex of the High Archivist;
+  - Arken-Pick of the Deep.
+
+  New loot tables: `chests/berk_chieftain_vault`, `celestial_vault`, `archive_reliquary` and `dwarven_treasury`.
+- **Clue books:** loot function `td_expeditions:inject_wonder_clue`. Each existing Expeditions chest gains one extra
+  pool:
+  - feature structures: 25% for fragment I (direction) or II (single-axis band);
+  - megastructures: 85% for fragment III (half-plane, elevation, terrain) or IV (distance).
+- **Config:**
+  - `minWonderDistanceFromOrigin`;
+  - `clueDropChanceFeature` and `clueDropChanceMegastructure`;
+  - `bossSummonWaves`;
+  - a `wonders` section with an `enabled` toggle per wonder.
+- **TD Core 1.3.0:**
+  - one-per-world structure placement `td_core:unique`, with `SpiralSearch`, `UniqueStructures`, the saved
+    `UniqueWonderRegistry` and `/locate` support;
+  - `GuardianSpec`, `GuardianBossController`, and `StructurePlacer3D.spawnGuardianBoss`, `spawnEliteGuard` and
+    `isColumnWritable`;
+  - `TerrainSampler.floorY`, and `TerrainSampler.of(ChunkGenerator, RandomState, LevelHeightAccessor)`.
+- Tests for wonder placement, wonder builds, clue fragments, vault loot and guardian rules.
+
+### Changed
+- Existing Expeditions loot tables gain the clue pool described above. Their other pools are untouched.
+- **Vast Structures 1.0.4:** ships TD Core 1.3.0. No gameplay changes.
+
+### Notes
+- All ten existing Expeditions structures generate block-for-block as before (checked against pre-change dumps).
+- Mending II is stored at level 2 as requested. In vanilla, Mending's repair rate does not scale with level, so it
+  repairs like Mending I, and anvils cap it back to I.
+
 ## 2026-11-28: Terrain Diffusion Expeditions 1.2.0, TD Core 1.2.0, Vast Structures 1.0.3
 
 ### Changed

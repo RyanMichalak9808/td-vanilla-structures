@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import io.github.tdexpeditions.Expedition;
 import io.github.tdexpeditions.Megastructure;
+import io.github.tdexpeditions.Wonder;
 import io.github.tdexpeditions.TdExpeditions;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -33,6 +34,14 @@ import java.util.Map;
  *   "megastructures": {
  *     "great_hall": { "enabled": true, "rarityMultiplier": 1.0 },
  *     ...
+ *   },
+ *   "minWonderDistanceFromOrigin": 4500, // One-Per-World Wonders are searched for beyond this radius
+ *   "clueDropChanceFeature": 0.25,       // chance a feature structure chest holds a clue book (fragments I-II)
+ *   "clueDropChanceMegastructure": 0.85, // chance a megastructure vault holds a clue book (fragments III-IV)
+ *   "bossSummonWaves": true,             // wonder bosses call waves of goons at 75% / 50% / 25% health
+ *   "wonders": {
+ *     "isle_of_berk": { "enabled": true },
+ *     ...
  *   }
  * }
  * }</pre>
@@ -49,6 +58,11 @@ public final class ExpeditionsConfig {
     public double globalSpacingMultiplier = 1.0;
     public Map<String, StructureSettings> structures = new LinkedHashMap<>();
     public Map<String, MegastructureSettings> megastructures = new LinkedHashMap<>();
+    public int minWonderDistanceFromOrigin = 4500;
+    public double clueDropChanceFeature = 0.25;
+    public double clueDropChanceMegastructure = 0.85;
+    public boolean bossSummonWaves = true;
+    public Map<String, WonderSettings> wonders = new LinkedHashMap<>();
 
     public static final class StructureSettings {
         public boolean enabled = true;
@@ -65,6 +79,14 @@ public final class ExpeditionsConfig {
         public double rarityMultiplier = 1.0;
     }
 
+    /**
+     * One-Per-World Wonders use a fixed one-site placement; a wonder's site is saved with the world once it is
+     * resolved, so disabling a wonder later stops it generating in new chunks but never moves it.
+     */
+    public static final class WonderSettings {
+        public boolean enabled = true;
+    }
+
     public static ExpeditionsConfig get() {
         return instance;
     }
@@ -79,6 +101,26 @@ public final class ExpeditionsConfig {
 
     public double rarityMultiplier(Megastructure megastructure) {
         return clamp(settings(megastructure).rarityMultiplier, 1.0, 1000.0);
+    }
+
+    public WonderSettings settings(Wonder wonder) {
+        return wonders.computeIfAbsent(wonder.id(), id -> new WonderSettings());
+    }
+
+    public boolean isEnabled(Wonder wonder) {
+        return settings(wonder).enabled;
+    }
+
+    public int minWonderDistance() {
+        return Math.max(0, Math.min(1_000_000, minWonderDistanceFromOrigin));
+    }
+
+    public double clueChanceFeature() {
+        return clamp(clueDropChanceFeature, 0.0, 1.0);
+    }
+
+    public double clueChanceMegastructure() {
+        return clamp(clueDropChanceMegastructure, 0.0, 1.0);
     }
 
     public StructureSettings settings(Expedition expedition) {
@@ -146,6 +188,17 @@ public final class ExpeditionsConfig {
         }
         config.megastructures.forEach(megas::putIfAbsent);
         config.megastructures = megas;
+
+        if (config.wonders == null) {
+            config.wonders = new LinkedHashMap<>();
+        }
+        Map<String, WonderSettings> wonders = new LinkedHashMap<>();
+        for (Wonder wonder : Wonder.values()) {
+            WonderSettings settings = config.wonders.get(wonder.id());
+            wonders.put(wonder.id(), settings == null ? new WonderSettings() : settings);
+        }
+        config.wonders.forEach(wonders::putIfAbsent);
+        config.wonders = wonders;
         return config;
     }
 

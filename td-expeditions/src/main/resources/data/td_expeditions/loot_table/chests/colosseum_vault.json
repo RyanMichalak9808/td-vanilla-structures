@@ -133,6 +133,23 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "td_expeditions:inject_wonder_clue",
+            "source": "megastructure",
+            "fragments": [
+              3,
+              4
+            ]
+          }
+        }
+      ]
     }
   ],
   "random_sequence": "td_expeditions:chests/colosseum_vault"

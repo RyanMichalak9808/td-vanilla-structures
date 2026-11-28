@@ -30,5 +30,8 @@
     "main": [
       "io.github.tdmods.core.TdCore"
     ]
-  }
+  },
+  "mixins": [
+    "td_core.mixins.json"
+  ]
 }

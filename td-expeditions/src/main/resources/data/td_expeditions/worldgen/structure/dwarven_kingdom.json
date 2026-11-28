@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:dwarven_kingdom",
+  "biomes": "#td_expeditions:has_wonder/dwarven_kingdom",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

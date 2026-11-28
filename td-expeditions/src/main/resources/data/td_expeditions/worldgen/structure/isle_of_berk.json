@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:isle_of_berk",
+  "biomes": "#td_expeditions:has_wonder/isle_of_berk",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -36,6 +36,8 @@ final class TestWorld {
     final Map<BlockPos, BlockState> writes = new HashMap<>();
     final IntBinaryOperator terrain;
     final WorldGenLevel level;
+    /** Columns whose terrain lies below this height are flooded with water up to it (exclusive). */
+    int seaLevel = Integer.MIN_VALUE;
 
     /** Boots Minecraft's registries once and binds the block tags worldgen code reads. */
     static synchronized void bootstrap() {
@@ -65,6 +67,11 @@ final class TestWorld {
     }
 
     static final class EntitiesUnsupported extends RuntimeException {
+    }
+
+    TestWorld(IntBinaryOperator terrain, int seaLevel) {
+        this(terrain);
+        this.seaLevel = seaLevel;
     }
 
     TestWorld(IntBinaryOperator terrain) {
@@ -99,13 +106,16 @@ final class TestWorld {
         if (written != null) {
             return written;
         }
-        return pos.getY() < terrain.applyAsInt(pos.getX(), pos.getZ())
-                ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        int ground = terrain.applyAsInt(pos.getX(), pos.getZ());
+        if (pos.getY() < ground) {
+            return Blocks.STONE.defaultBlockState();
+        }
+        return pos.getY() < seaLevel ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
     }
 
     /** MOTION_BLOCKING_NO_LEAVES-style height: first air above the highest non-air block. */
     int height(int x, int z) {
-        int top = terrain.applyAsInt(x, z);
+        int top = Math.max(terrain.applyAsInt(x, z), seaLevel);
         for (int y = top + 160; y >= top - 64; y--) {
             if (!state(new BlockPos(x, y, z)).isAir()) {
                 return y + 1;
