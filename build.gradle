@@ -113,4 +113,8 @@ tasks.register('collectReleases', Sync) {
     dependsOn mods.collect { "${it}:jar" }
     from(mods.collect { project(it).tasks.named('jar') })
     into rootProject.file('releases')
+    // Older releases kept for players who want them (e.g. releases/pre-wonders/); never deleted by the sync.
+    preserve {
+        include 'pre-wonders/**'
+    }
 }

@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-28: Pre-wonders release added to `releases/`
+
+### Added
+- `releases/pre-wonders/` holds the last release before the One-Per-World Wonders: Expeditions 1.2.0 and Vast
+  Structures 1.0.3, for anyone who prefers them. `./gradlew collectReleases` keeps that folder.
+
 ## 2026-11-28: Terrain Diffusion Expeditions 1.3.2
 
 ### Changed
