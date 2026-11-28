@@ -203,6 +203,14 @@ public record CalderaColosseumPlan(Header header) implements StructurePlan {
         p.placeLootContainer(4, UNDER_FLOOR + 1, 16, Blocks.BARREL.defaultBlockState()
                 .setValue(BlockStateProperties.FACING, Direction.UP), Expedition.CANYON_BARRICADE.lootTable());
         // Champion's vault (south), behind a door.
+        // Stone frame around the door (the corridor is 3 wide); the button mounts on it.
+        for (int y = UNDER_FLOOR + 1; y <= UNDER_TOP; y++) {
+            p.place(-1, y, -12, Blocks.STONE_BRICKS);
+            p.place(1, y, -12, Blocks.STONE_BRICKS);
+            if (y > UNDER_FLOOR + 2) {
+                p.place(0, y, -12, Blocks.STONE_BRICKS);
+            }
+        }
         BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
         p.place(0, UNDER_FLOOR + 1, -12, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
         p.place(0, UNDER_FLOOR + 2, -12, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));

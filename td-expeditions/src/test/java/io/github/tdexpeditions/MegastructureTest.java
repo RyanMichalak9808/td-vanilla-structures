@@ -45,9 +45,9 @@ class MegastructureTest {
         io.github.tdexpeditions.world.mega.ExpeditionMegaStructures.register();
     }
 
-    /** Mountain rising to the north of the start chunk, valley falling away to the south. */
+    /** A steep mountain rising north of the start chunk; a long slope falls away south to the village site. */
     static int mountainside(int x, int z) {
-        return z < CZ ? 80 + Math.min(70, (CZ - z) * 2) : 80 - (z - CZ) / 2;
+        return z < CZ ? 80 + Math.min(100, (CZ - z) * 4) : 80 - (z - CZ) / 2;
     }
 
     /** A cone-shaped peak 48 blocks north of the start chunk, summit at y 200. */

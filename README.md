@@ -5,8 +5,8 @@ Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 
 | Mod | Jar | In short |
 |---|---|---|
-| [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.2+26.3.jar`](releases/td-vast-structures-1.0.2+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
-| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.1.0+26.3.jar`](releases/td-expeditions-1.1.0+26.3.jar) | **Ten new structures**: four multi-chunk megastructures and six smaller ones. Generates **only in Terrain Diffusion worlds** by default. |
+| [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.3+26.3.jar`](releases/td-vast-structures-1.0.3+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
+| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.2.0+26.3.jar`](releases/td-expeditions-1.2.0+26.3.jar) | **Ten new structures**: four multi-chunk megastructures and six smaller ones. Generates **only in Terrain Diffusion worlds** by default. |
 
 Install either mod or both. They share a library, **TD Core** (`td_core`), which is nested inside each jar, so you never
 install it separately. With both installed, Fabric loads one copy (the newest).
@@ -164,12 +164,9 @@ class names.
 
 <table>
 <tr>
-<td><img src="docs/previews/great_hall.png" alt="Great Hall" width="420"></td>
-<td><img src="docs/previews/titans_stairway.png" alt="Titan's Stairway" width="420"></td>
-</tr>
-<tr>
-<td><img src="docs/previews/valley_aqueduct.png" alt="Valley Aqueduct" width="420"></td>
-<td><img src="docs/previews/caldera_colosseum.png" alt="Caldera Colosseum" width="420"></td>
+<td><img src="docs/previews/titans_stairway.png" alt="Titan's Stairway" width="280"></td>
+<td><img src="docs/previews/valley_aqueduct.png" alt="Valley Aqueduct" width="280"></td>
+<td><img src="docs/previews/caldera_colosseum.png" alt="Caldera Colosseum" width="280"></td>
 </tr>
 </table>
 
@@ -177,26 +174,48 @@ class names.
 fill hidden.*
 
 #### Mountain Great Hall & Cliffside Clan Village (`td_expeditions:great_hall`)
+A colossal chieftain's hall carved deep into a steep mountain, high above a separate village at the mountain's foot.
+
+<table>
+<tr>
+<td><img src="docs/previews/great_hall.png" alt="Great Hall exterior" width="420"></td>
+<td><img src="docs/previews/great_hall_interior.png" alt="Great Hall interior" width="420"></td>
+</tr>
+</table>
+
 | | |
 |---|---|
-| **Size** | Hall interior 21 wide × 32 deep × 14 high inside a 3-block shell, with an 8×4 treasure vault behind it. Facade 29 wide × 19 tall, totems 23 tall. Village spread across roughly 90×85 blocks. |
+| **Size** | Hall interior 25 wide × 44 deep × **26 high**, inside a 3-block shell, with an 8×4 treasure vault behind it. Archway 15 wide × 18 tall; doors 9 wide × **15 tall**; statues about 31 tall on their pedestals. The village square lies 40–70 blocks out, and the whole site spans about 80 × 155 blocks. |
 | **Biomes** | Mountains, windswept hills, taigas, forests, grove, Terrain Diffusion's sparse biomes |
 | **Spacing** | 1 per 64×64 chunks (separation 24) |
-| **Conditions** | <ul><li>A mountainside facing downhill.</li><li>Open ground in front: 6 and 12 blocks out, no more than 1 block above the hall floor.</li><li>The cliff rises at least 10 blocks within 6 blocks behind the facade.</li><li>Minimum mountain depth: across the back half and back corners of the hall, the surface is at least 5 blocks above the vault ceiling.</li><li>No water.</li></ul> |
-| **Village conditions** | 6–10 buildings at fixed spots around and below the plaza, up to 44 blocks out. A spot is used only if it's dry, varies by no more than 10 blocks, and sits between 32 below and 6 above the plaza. |
+| **Conditions** | <ul><li>A steep mountainside facing downhill.</li><li>Open ground in front: 6 and 12 blocks out, no more than 1 block above the doors.</li><li>The cliff rises at least 22 blocks within 6 blocks behind the doors (15 at the sides).</li><li>Minimum mountain depth: across the back half and back corners of the hall, the surface is at least 5 blocks above the 26-high vault.</li><li>Down the slope, 30–60 blocks out, the ground drops at least 15 blocks below the doors and leaves room for a dry village square (no more than 8 blocks of slope).</li><li>No water.</li></ul> |
+| **Village conditions** | 6–10 buildings at fixed spots up to about 33 blocks around the square. A spot is used only if it's dry, varies by no more than 10 blocks, and sits between 24 below and 10 above the square. |
 
-**Contents:**
-- **The hall:** walls rise straight for 8 blocks, then a timber barrel vault with dark-oak arch ribs on spruce
-  pilasters climbs to 14. Inside:
-  - a 5×5 campfire hearth with a 3×3 chimney carved up to the mountain surface;
-  - two long banquet tables with benches, cakes, candles and lanterns, and spear racks along the walls;
-  - a two-step throne dais with gold and soul braziers, and a vault behind the back wall.
-- **The facade:** a 9-tall timber portal juts from the stone facade, with hanging soul braziers. Two deepslate totems
-  with glowing-eyed faces and bone ram horns flank it, in front of a cantilevered plank plaza on stilts.
-- **The village:** longhouses, a smithy, a fish-drying platform and a livestock pen, each on log stilts and linked to
-  the plaza by auto-graded walkways and bridges.
-- **Mobs** (when `spawnMobs` is on): an armorer, weaponsmith, butcher, fisherman and cartographer working at their job
-  blocks, 3 iron golems, and sheep and a cow in the pen.
+**Outside:**
+- **The cliff is the facade:** a 15-wide archway is cut into the rock, framed by carved columns with copper bands and a
+  carved lintel.
+- **The doors:** a pair of banded dark-oak doors, 15 blocks tall (about eight people), each leaf with a normal-size
+  wicket door to walk through.
+- **Two colossal statues:** each a horned, bearded warrior riding a crouched dragon, raising a sword and holding a
+  burning fire bowl, mirrored so the swords point outward.
+- **The approach:** fire-bowl braziers stand on a stone landing, and a long lantern-lit stone staircase descends to the
+  village below.
+
+**The hall:**
+- **Structure:** stone walls rise to 13 blocks, then a timber barrel vault with dark-oak arch ribs reaches 26. The
+  floor is dirt, and eight 3×3 dark-oak pillars with copper bands rise into the vault.
+- **Centre:** a round table rings the fire pit, whose chimney is carved up to the mountain surface. A golden dragon
+  impaled on a great sword hangs above it on chains.
+- **Furnishings:** long tables and benches with cakes, candles and lanterns; ancestor statues just inside the doors;
+  red and gold battle tapestries; a row of chiefs' banners; and wall torches.
+- **The back:** the floor steps up, leading to a speaker's dais and chief's seat in front of a carved ring-knot wall,
+  with a treasure vault behind it.
+
+**The village:** a square with a well and a bell, surrounded by longhouses, a smithy, a fish-drying platform and a
+livestock pen. Each building stands on its own log stilts, linked to the square by auto-graded walkways.
+
+**Mobs** (when `spawnMobs` is on): an armorer, weaponsmith, butcher, fisherman and cartographer working at their job
+blocks, 3 iron golems, and sheep and a cow in the pen.
 
 **Loot:**
 - **Vault (2 chests, `great_hall_vault`):**
@@ -277,8 +296,8 @@ fill hidden.*
 Cave carvers and aquifers run before structures are placed, so the Great Hall and the colosseum's underground complex
 use four rules:
 1. **Structural shell (3 blocks):** before carving, every cave, aquifer or ravine cell around the interior becomes
-   stone, andesite, tuff or deepslate, while natural rock is kept. Wherever the shell rises above the surface it is
-   stone-brick masonry, so the interior is always fully enclosed.
+   stone, andesite, tuff or deepslate, while natural rock is kept. Wherever the interior rises above the surface (a thin
+   peak or the cliff face), a 3-block rock shell follows its shape, so it is always fully enclosed.
 2. **Solid floor pad:** three layers under the whole footprint (deepslate, cobblestone, then polished andesite with a
    spruce aisle).
 3. **Minimum mountain depth:** the Great Hall is placed only where the mountain is at least 5 blocks thicker than the
@@ -411,7 +430,8 @@ Everything structural is shared by both mods rather than duplicated:
   - foundations (`fillFoundationDownward`), air carving (`carveInteriorAir`) and cave-proof shells
     (`encaseAndCarve`);
   - framed walls with recessed infill (`framedBox`), stair trim, ruin decay, auto-graded walkways and bridges
-    (`walkway`), loot containers and entity spawning;
+    (`walkway`, optionally lamp-lined), sculpting primitives (`ellipsoid`, `capsule`), loot containers and entity
+    spawning;
   - three modes: *feature*, *clipped* (one chunk at a time) and *measuring* (computes bounds without a world).
 - **Position-seeded randomness:** palette picks, decay and loot seeds come from each block's position, so a structure
   built chunk by chunk is identical to one built in a single pass.

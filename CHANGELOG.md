@@ -5,6 +5,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-28: Terrain Diffusion Expeditions 1.2.0, TD Core 1.2.0, Vast Structures 1.0.3
+
+### Changed
+- **Great Hall redesigned** after the film's mountain hall: much higher, carved into the cliff, flanked by colossal
+  statues, with the village separate at the mountain's foot.
+  - **Hall:** the interior is now 25 wide × 44 deep × **26 high** (was 21 × 32 × 14). Inside:
+    - a dirt floor, eight copper-banded dark-oak pillars, and a round table around the fire pit;
+    - a golden dragon impaled on a sword, hanging on chains above the fire;
+    - ancestor statues, battle tapestries, a row of chiefs' banners and wall torches;
+    - a raised back floor with a speaker's dais in front of a carved wall.
+  - **Facade:** the cliff itself is now the facade. A recessed archway with copper-banded columns frames **15-tall**
+    banded double doors, with walk-through wicket doors.
+  - **Statues:** two colossal dragon-rider statues (about 31 blocks) holding burning fire bowls replace the totems.
+  - **Village:** it now sits around its own square, with a well and a bell, 40–70 blocks down the slope. A
+    lantern-lit stone staircase connects it to the hall.
+  - **Stricter site rules:** a cliff at least 22 blocks tall behind the doors, mountain depth checked against the
+    taller vault, and the village drop checked.
+- **Caldera Colosseum:** the champion's vault door now has a stone frame, so its button stays attached.
+- **Vast Structures 1.0.3:** ships TD Core 1.2.0. No gameplay changes.
+
+### Added
+- **TD Core 1.2.0:**
+  - `StructurePlacer3D.ellipsoid` and `capsule` sculpting primitives;
+  - lamp-lined `walkway`s;
+  - `encaseAndCarve` now shapes exposed shell to follow the interior, instead of filling its whole box above ground.
+
 ## 2026-11-28: Terrain Diffusion Expeditions 1.1.0, TD Core 1.1.0, Vast Structures 1.0.2
 
 ### Added
