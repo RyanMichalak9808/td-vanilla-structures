@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import io.github.tdexpeditions.Expedition;
 import io.github.tdexpeditions.world.ExpeditionFeature;
 import io.github.tdmods.core.build.BlockPalette;
+import io.github.tdmods.core.build.Builders;
 import io.github.tdmods.core.build.Palettes;
 import io.github.tdmods.core.build.SiteSurvey;
 import io.github.tdmods.core.build.StructurePlacer3D;
@@ -191,25 +192,10 @@ public record AbandonedLumberMillFeature() implements ExpeditionFeature {
     private static void buildWaterwheel(StructurePlacer3D p) {
         int wheelX = 8, hubY = 2;
         p.carveInteriorAir(7, 0, -4, 9, 6, 4);
+        Builders.waterwheel(p, wheelX, hubY, 0, 0); // wheel first: it carves its own surroundings
         BlockState axle = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         p.place(6, hubY, 0, axle);
         p.place(7, hubY, 0, axle);
-        p.place(wheelX, hubY, 0, axle);
-        for (int dz = -4; dz <= 4; dz++) {
-            for (int dy = -4; dy <= 4; dy++) {
-                double d2 = dz * dz + dy * dy;
-                if (StructurePlacer3D.onRing(dz, dy, 3)) {
-                    p.place(wheelX, hubY + dy, dz, Blocks.SPRUCE_PLANKS);
-                } else if ((dz == 0 || dy == 0) && d2 > 0 && d2 < 6.25) {
-                    p.place(wheelX, hubY + dy, dz, Blocks.SPRUCE_FENCE); // spokes
-                }
-            }
-        }
-        // Paddles at the four cardinal points just outside the rim.
-        p.place(wheelX, hubY + 4, 0, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH));
-        p.place(wheelX, hubY - 4, 0, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
-        p.place(wheelX, hubY, 4, Blocks.SPRUCE_SLAB);
-        p.place(wheelX, hubY, -4, Blocks.SPRUCE_SLAB);
     }
 
     private static void buildLogPiles(StructurePlacer3D p) {

@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:caldera_colosseum",
+  "biomes": "#td_expeditions:has_megastructure/caldera_colosseum",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

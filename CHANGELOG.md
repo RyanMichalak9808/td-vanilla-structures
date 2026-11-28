@@ -5,6 +5,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-28: Terrain Diffusion Expeditions 1.1.0, TD Core 1.1.0, Vast Structures 1.0.2
+
+### Added
+- **Four megastructures** in Expeditions. They are real multi-chunk structures, generated only in Terrain Diffusion
+  worlds by default:
+  - **Mountain Great Hall & Cliffside Clan Village:**
+    - a 21×32×14 vaulted hall dug into a mountain, with a hearth and a chimney to the surface, banquet tables, a
+      throne dais and a treasure vault;
+    - villagers in five professions, plus iron golems;
+    - a stone facade with a 9-tall timber portal, horned deepslate totems and a plaza on stilts;
+    - 6–10 village buildings on stilts, linked by auto-graded walkways and bridges.
+  - **Titan's Stairway & Sky-Citadel:** a 9-wide staircase climbing 60–80 blocks with switchback landings, statues
+    and gatehouses, leading to a ruined 28×28 citadel above Y 150.
+  - **Great Valley Aqueduct & Sunken Reservoir Fortress:** two-tier Roman arches spanning a 60–120 block valley to a
+    30×25 bastion with a reservoir, barracks, an armory and a waterwheel room.
+  - **Hollow Caldera Colosseum:**
+    - a 50×50 amphitheatre with eight seating tiers, an arched colonnade and an ambulatory;
+    - gladiator cells, an armory and a champion's vault underground.
+- **Cave-proofing** for interiors dug into terrain:
+  - a 3-block structural shell seals caves, aquifers and ravines;
+  - a 3-layer floor pad;
+  - a minimum mountain-depth check;
+  - per-building stilts in the village.
+- Loot tables `td_expeditions:chests/great_hall_vault`, `sky_citadel`, `aqueduct_fortress` and `colosseum_vault`.
+- A `megastructures` section in `config/td_expeditions.json` (`enabled`, `rarityMultiplier`).
+- Biome tags `#td_expeditions:has_megastructure/<structure>`, and structure sets that data packs can override.
+- **TD Core 1.1.0:**
+  - `PlannedStructure`, `PlannedPiece`, `StructurePlan`, `StructurePlans`, `TerrainSampler` and `LocalTerrain`, for
+    multi-chunk structures that are planned once and built chunk by chunk;
+  - `StructurePlacer3D` clipped and measuring modes, `encaseAndCarve`, `walkway`, `decay`, `child` frames and
+    `spawnEntity`;
+  - `Builders.waterwheel`.
+- Megastructure tests: a single-pass build must equal the union of per-chunk builds, writes must stay inside the
+  measured bounds and the reference range, plans must survive a save/load round trip, and flat terrain must be
+  rejected.
+
+### Changed
+- `StructurePlacer3D` picks palette blocks, ruin decay and loot seeds from each block's position. Structures look the
+  same as before, but individual block choices in newly generated chunks differ from 1.0.0.
+- The lumber mill's waterwheel now comes from the shared `Builders.waterwheel`.
+- The Sky-Watcher Observatory accepts summits whose footprint varies by up to 18 blocks (was 10). Live server testing
+  showed the old limit rejected nearly every vanilla Jagged Peaks summit; the foundation skirt supports the low side.
+- **Vast Structures 1.0.2:** ships TD Core 1.1.0. No gameplay changes.
+
 ## 2026-11-27: Terrain Diffusion Expeditions 1.0.0, Vast Structures 1.0.1, TD Core 1.0.0
 
 ### Added

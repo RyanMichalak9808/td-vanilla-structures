@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import io.github.tdexpeditions.Expedition;
+import io.github.tdexpeditions.Megastructure;
 import io.github.tdexpeditions.TdExpeditions;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -22,11 +23,15 @@ import java.util.Map;
  * <pre>{@code
  * {
  *   "onlyInTerrainDiffusion": true,   // false = also generate in Default/Superflat/Large Biomes/Amplified worlds
- *   "spawnMobs": true,                // canyon barricade illagers
+ *   "spawnMobs": true,                // barricade illagers; Great Hall villagers, golems and livestock
  *   "trapsEnabled": true,             // canyon barricade tripwire + TNT
- *   "globalSpacingMultiplier": 1.0,   // scales every structure's spacing
+ *   "globalSpacingMultiplier": 1.0,   // scales every feature structure's spacing
  *   "structures": {
  *     "sky_watcher_observatory": { "enabled": true, "spacingMultiplier": 1.0, "rarityMultiplier": 1.0 },
+ *     ...
+ *   },
+ *   "megastructures": {
+ *     "great_hall": { "enabled": true, "rarityMultiplier": 1.0 },
  *     ...
  *   }
  * }
@@ -43,6 +48,7 @@ public final class ExpeditionsConfig {
     public boolean trapsEnabled = true;
     public double globalSpacingMultiplier = 1.0;
     public Map<String, StructureSettings> structures = new LinkedHashMap<>();
+    public Map<String, MegastructureSettings> megastructures = new LinkedHashMap<>();
 
     public static final class StructureSettings {
         public boolean enabled = true;
@@ -50,8 +56,29 @@ public final class ExpeditionsConfig {
         public double rarityMultiplier = 1.0;
     }
 
+    /**
+     * Megastructures are real structures placed by vanilla structure sets, so their spacing lives in
+     * {@code data/td_expeditions/worldgen/structure_set/*.json} (data-pack editable) rather than here.
+     */
+    public static final class MegastructureSettings {
+        public boolean enabled = true;
+        public double rarityMultiplier = 1.0;
+    }
+
     public static ExpeditionsConfig get() {
         return instance;
+    }
+
+    public MegastructureSettings settings(Megastructure megastructure) {
+        return megastructures.computeIfAbsent(megastructure.id(), id -> new MegastructureSettings());
+    }
+
+    public boolean isEnabled(Megastructure megastructure) {
+        return settings(megastructure).enabled;
+    }
+
+    public double rarityMultiplier(Megastructure megastructure) {
+        return clamp(settings(megastructure).rarityMultiplier, 1.0, 1000.0);
     }
 
     public StructureSettings settings(Expedition expedition) {
@@ -108,6 +135,17 @@ public final class ExpeditionsConfig {
         }
         config.structures.forEach(ordered::putIfAbsent);
         config.structures = ordered;
+
+        if (config.megastructures == null) {
+            config.megastructures = new LinkedHashMap<>();
+        }
+        Map<String, MegastructureSettings> megas = new LinkedHashMap<>();
+        for (Megastructure megastructure : Megastructure.values()) {
+            MegastructureSettings settings = config.megastructures.get(megastructure.id());
+            megas.put(megastructure.id(), settings == null ? new MegastructureSettings() : settings);
+        }
+        config.megastructures.forEach(megas::putIfAbsent);
+        config.megastructures = megas;
         return config;
     }
 

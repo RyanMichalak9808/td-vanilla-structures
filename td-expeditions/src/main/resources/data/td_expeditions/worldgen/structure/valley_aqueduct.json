@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:valley_aqueduct",
+  "biomes": "#td_expeditions:has_megastructure/valley_aqueduct",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

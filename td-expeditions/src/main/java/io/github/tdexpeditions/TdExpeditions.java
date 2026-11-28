@@ -2,6 +2,7 @@ package io.github.tdexpeditions;
 
 import io.github.tdexpeditions.config.ExpeditionsConfig;
 import io.github.tdexpeditions.world.ExpeditionFeatures;
+import io.github.tdexpeditions.world.mega.ExpeditionMegaStructures;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ public final class TdExpeditions implements ModInitializer {
     public void onInitialize() {
         ExpeditionsConfig.load();
         ExpeditionFeatures.register();
+        ExpeditionMegaStructures.register();
         LOGGER.info("Terrain Diffusion Expeditions initialized (onlyInTerrainDiffusion = {})",
                 ExpeditionsConfig.get().onlyInTerrainDiffusion);
     }

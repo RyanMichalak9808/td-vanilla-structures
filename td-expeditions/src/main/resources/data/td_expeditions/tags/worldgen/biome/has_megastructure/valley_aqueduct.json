@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#td_core:overworld_inland",
+    "#minecraft:is_river"
+  ]
+}
