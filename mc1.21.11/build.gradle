@@ -1,0 +1,117 @@
+// Minecraft 1.21.11 port. Shared build logic for all modules: one toolchain, one set of versions, no per-mod duplication.
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+subprojects {
+    apply plugin: 'net.fabricmc.fabric-loom-remap'
+    apply plugin: 'maven-publish'
+
+    group = rootProject.maven_group
+    // e.g. td-expeditions -> td_expeditions_version
+    version = "${rootProject.property(project.name.replace('-', '_') + '_version')}+${rootProject.minecraft_version}"
+
+    base {
+        archivesName = project.name
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    }
+
+    processResources {
+        def expandProps = [
+                "version"          : project.version,
+                "minecraft_version": rootProject.minecraft_version,
+                "loader_version"   : rootProject.loader_version,
+                "td_core_version"  : rootProject.td_core_version
+        ]
+        inputs.properties expandProps
+        filteringCharset = "UTF-8"
+
+        filesMatching("fabric.mod.json") {
+            expand expandProps
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.encoding = "UTF-8"
+        it.options.release.set(21)
+        it.options.compilerArgs.add("-Xlint:deprecation")
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+        withSourcesJar()
+    }
+
+    jar {
+        def archivesName = project.base.archivesName
+        inputs.property "archivesName", archivesName
+        from(rootProject.file("LICENSE")) {
+            rename { "${it}_${archivesName.get()}" }
+        }
+    }
+
+    // `./gradlew :<module>:runServer` reads console commands from stdin (handy for /place and /locate testing).
+    tasks.matching { it.name == 'runServer' }.configureEach {
+        standardInput = System.in
+    }
+
+    publishing {
+        publications {
+            create("mavenJava", MavenPublication) {
+                artifactId = project.name
+                from components.java
+            }
+        }
+    }
+}
+
+// Both mods depend on td-core and ship it nested (jar-in-jar). Fabric Loader de-duplicates nested mods by id,
+// so with both mods installed only one copy of td-core is loaded.
+configure([project(':td-vast-structures'), project(':td-expeditions')]) {
+    dependencies {
+        implementation project(path: ':td-core', configuration: 'namedElements')
+        include project(':td-core')
+    }
+
+    loom {
+        mods {
+            "${project.name.replace('-', '_')}" {
+                sourceSet sourceSets.main
+            }
+            "td_core" {
+                sourceSet project(':td-core').sourceSets.main
+            }
+        }
+    }
+}
+
+// Headless worldgen tests: Fabric Loader's JUnit integration boots Minecraft's registries without a game or server.
+project(':td-expeditions') {
+    dependencies {
+        testImplementation "net.fabricmc:fabric-loader-junit:${rootProject.loader_version}"
+        testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    }
+    test {
+        useJUnitPlatform()
+        // ./gradlew :td-expeditions:test -Ptd.dumpDir=<dir> dumps each structure's blocks for visual review.
+        if (project.hasProperty('td.dumpDir')) {
+            systemProperty 'td.dumpDir', project.property('td.dumpDir')
+            outputs.upToDateWhen { false }
+        }
+    }
+}
+
+// Syncs releases/1.21.11/ to exactly the current 1.21.11 drop-in mod jars (td-core is nested inside them).
+tasks.register('collectReleases', Sync) {
+    def mods = [':td-vast-structures', ':td-expeditions']
+    dependsOn mods.collect { "${it}:remapJar" }
+    from(mods.collect { project(it).tasks.named('remapJar') })
+    into rootProject.file('../releases/1.21.11')
+}

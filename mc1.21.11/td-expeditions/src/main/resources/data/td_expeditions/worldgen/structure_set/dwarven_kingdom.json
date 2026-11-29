@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "td_core:unique",
+    "structure": "td_expeditions:dwarven_kingdom"
+  },
+  "structures": [
+    {
+      "structure": "td_expeditions:dwarven_kingdom",
+      "weight": 1
+    }
+  ]
+}

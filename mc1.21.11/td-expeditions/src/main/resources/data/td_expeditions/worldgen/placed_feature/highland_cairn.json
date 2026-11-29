@@ -1,0 +1,19 @@
+{
+  "feature": "td_expeditions:highland_cairn",
+  "placement": [
+    {
+      "type": "td_expeditions:expedition_placement",
+      "expedition": "highland_cairn",
+      "spacing": 16,
+      "separation": 4,
+      "salt": 167724093
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

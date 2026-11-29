@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-29: Minecraft 1.21.11 port
+
+### Added
+- **Both mods ported to Minecraft 1.21.11** (Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+):
+  `releases/1.21.11/td-expeditions-1.3.4+1.21.11.jar` and `td-vast-structures-1.0.4+1.21.11.jar`.
+  - They have the same content as the 26.3 releases: the One-Per-World Wonders, bosses, clue books, Mending II,
+    anvil levels and the hunched Atlas.
+  - The source is a separate build in `mc1.21.11/`; see its README for the API and data-format differences.
+  - The headless tests check that every structure and wonder builds block-for-block the same as on 26.3.
+
+### Fixed
+- **The repository was missing TD Core's `io.github.tdmods.core.build` package** (`StructurePlacer3D`,
+  `BlockPalette`, `Palettes`, `SiteSurvey`, `Builders`). The `.gitignore` rule for Gradle's `build/` folders also
+  matched this source package, so it was never committed, and a fresh clone could not build. The released jars were
+  unaffected. The package is now in the repository, and `.gitignore` exempts source packages named `build`.
+
 ## 2026-11-29: Terrain Diffusion Expeditions 1.3.4
 
 ### Fixed

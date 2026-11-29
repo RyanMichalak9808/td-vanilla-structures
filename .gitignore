@@ -6,3 +6,6 @@ out/
 *.iml
 release/
 logs/
+
+# Source packages named "build" (TD Core's io.github.tdmods.core.build) are code, not build output.
+!**/src/main/java/**/build/

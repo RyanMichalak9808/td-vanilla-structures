@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "td_core:unique",
+    "structure": "td_expeditions:atlas_monolith"
+  },
+  "structures": [
+    {
+      "structure": "td_expeditions:atlas_monolith",
+      "weight": 1
+    }
+  ]
+}

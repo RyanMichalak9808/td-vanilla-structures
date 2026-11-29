@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Terrain Diffusion Vast Structures: broader structure biomes, terrain foundations and denser structure spacing for vast terrain",
+    "min_format": [
+      94,
+      1
+    ],
+    "max_format": 94
+  }
+}

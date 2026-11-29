@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snowy_taiga",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_slopes",
+    "minecraft:grove",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_beach",
+    {
+      "id": "terrain-diffusion-mc:snowy_taiga_sparse",
+      "required": false
+    }
+  ]
+}

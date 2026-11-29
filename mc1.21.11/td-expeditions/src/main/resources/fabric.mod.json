@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "td_expeditions",
+  "version": "${version}",
+  "name": "Terrain Diffusion Expeditions",
+  "description": "Fourteen procedural 3D structures for Terrain Diffusion worlds: four One-Per-World Wonders (the Isle of Berk, Atlas Holding the World, the Grand Mountain Archive and the Dwarven Kingdom) guarded by wave-summoning bosses and found through clue books, four multi-chunk megastructures, and six expedition structures (observatories, cliff mines, lumber mills, canyon barricades, highland cairns and leviathan excavations).",
+  "authors": [
+    "RyanMichalak9808"
+  ],
+  "contact": {
+    "homepage": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "sources": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "issues": "https://github.com/RyanMichalak9808/td-vanilla-structures/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.tdexpeditions.TdExpeditions"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "td_core": ">=${td_core_version}"
+  },
+  "suggests": {
+    "terrain-diffusion-mc": "*",
+    "td_vast_structures": "*"
+  },
+  "mixins": [
+    "td_expeditions.mixins.json"
+  ]
+}

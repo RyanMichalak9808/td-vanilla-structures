@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "td_core:unique",
+    "structure": "td_expeditions:grand_mountain_archive"
+  },
+  "structures": [
+    {
+      "structure": "td_expeditions:grand_mountain_archive",
+      "weight": 1
+    }
+  ]
+}

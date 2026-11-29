@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'td-mods-1.21.11'
+
+// Shared library (nested into both mods via jar-in-jar) and the two mods built on it.
+include 'td-core'
+include 'td-vast-structures'
+include 'td-expeditions'

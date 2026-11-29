@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:grand_mountain_archive",
+  "biomes": "#td_expeditions:has_wonder/grand_mountain_archive",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

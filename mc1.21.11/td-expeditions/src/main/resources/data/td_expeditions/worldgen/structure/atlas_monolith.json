@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:atlas_monolith",
+  "biomes": "#td_expeditions:has_wonder/atlas_monolith",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

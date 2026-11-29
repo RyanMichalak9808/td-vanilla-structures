@@ -1,0 +1,19 @@
+{
+  "feature": "td_expeditions:abandoned_lumber_mill",
+  "placement": [
+    {
+      "type": "td_expeditions:expedition_placement",
+      "expedition": "abandoned_lumber_mill",
+      "spacing": 32,
+      "separation": 8,
+      "salt": 388104921
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

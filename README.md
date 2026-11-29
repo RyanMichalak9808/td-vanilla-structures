@@ -26,6 +26,10 @@ install it separately. With both installed, Fabric loads one copy (the newest).
    ready-to-use mod.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
 
+**Playing Minecraft 1.21.11?** [`releases/1.21.11/`](releases/1.21.11/) has both mods built for 1.21.11 (Fabric
+Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+), with the same content as the current 26.3 releases,
+wonders included. The source is in [`mc1.21.11/`](mc1.21.11/README.md).
+
 **Prefer the version without the One-Per-World Wonders?** [`releases/pre-wonders/`](releases/pre-wonders/) holds the
 last release before them: Expeditions 1.2.0 (the six feature structures and four megastructures, with no wonders,
 bosses, clue books or Mending changes) and Vast Structures 1.0.3. Use the jars from **one** folder only; never put

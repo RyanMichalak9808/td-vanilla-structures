@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "td_core:unique",
+    "structure": "td_expeditions:isle_of_berk"
+  },
+  "structures": [
+    {
+      "structure": "td_expeditions:isle_of_berk",
+      "weight": 1
+    }
+  ]
+}

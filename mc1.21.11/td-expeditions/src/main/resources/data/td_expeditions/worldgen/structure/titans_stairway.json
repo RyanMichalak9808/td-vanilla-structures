@@ -1,0 +1,7 @@
+{
+  "type": "td_expeditions:titans_stairway",
+  "biomes": "#td_expeditions:has_megastructure/titans_stairway",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}
