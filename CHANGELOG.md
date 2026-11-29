@@ -5,11 +5,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-29: One jar per Minecraft version
+
+### Added
+- **An all-in-one jar for each Minecraft version**, holding Expeditions, Vast Structures and TD Core:
+  - `releases/terrain-diffusion-mods-1.3.4+26.3.jar`
+  - `releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`
+
+  It is a small `td_mods_bundle` mod with both mods nested inside. Both jars were tested on a plain Fabric server
+  with only Fabric API installed: the 26.3 jar on Java 25, the 1.21.11 jar on Java 21.
+
+### Changed
+- The separate mod jars moved to `releases/separate-mods/26.3/` and `releases/separate-mods/1.21.11/`. Use either the
+  all-in-one jar or the separate jars, never both.
+
+### Fixed
+- **The 1.21.11 version crashed at startup on Java 21:** its mixin configs still declared Java 25 compatibility. They
+  now declare Java 21.
+
 ## 2026-11-29: Minecraft 1.21.11 port
 
 ### Added
 - **Both mods ported to Minecraft 1.21.11** (Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+):
-  `releases/1.21.11/td-expeditions-1.3.4+1.21.11.jar` and `td-vast-structures-1.0.4+1.21.11.jar`.
+  `td-expeditions-1.3.4+1.21.11.jar` and `td-vast-structures-1.0.4+1.21.11.jar` (now in `releases/separate-mods/1.21.11/`).
   - They have the same content as the 26.3 releases: the One-Per-World Wonders, bosses, clue books, Mending II,
     anvil levels and the hunched Atlas.
   - The source is a separate build in `mc1.21.11/`; see its README for the API and data-format differences.

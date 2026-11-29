@@ -15,3 +15,5 @@ rootProject.name = 'td-mods'
 include 'td-core'
 include 'td-vast-structures'
 include 'td-expeditions'
+// All-in-one jar: both mods (and TD Core) nested in one file.
+include 'td-bundle'

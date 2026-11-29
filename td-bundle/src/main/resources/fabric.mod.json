@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "td_mods_bundle",
+  "version": "${version}",
+  "name": "Terrain Diffusion Mods (All-in-One)",
+  "description": "Terrain Diffusion Expeditions and Terrain Diffusion Vast Structures (with TD Core) in a single jar. Do not install it together with the separate mod jars.",
+  "authors": [
+    "RyanMichalak9808"
+  ],
+  "contact": {
+    "homepage": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "sources": "https://github.com/RyanMichalak9808/td-vanilla-structures",
+    "issues": "https://github.com/RyanMichalak9808/td-vanilla-structures/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "td_expeditions": "*",
+    "td_vast_structures": "*"
+  }
+}

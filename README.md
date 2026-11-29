@@ -3,13 +3,25 @@
 Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 [Terrain Diffusion](https://github.com/deforcy/terrain-diffusion-mc_deforce) worth exploring.
 
-| Mod | Jar | In short |
-|---|---|---|
-| [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.4+26.3.jar`](releases/td-vast-structures-1.0.4+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
-| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.4+26.3.jar`](releases/td-expeditions-1.3.4+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
+**One jar per Minecraft version, both mods included:**
 
-Install either mod or both. They share a library, **TD Core** (`td_core`), which is nested inside each jar, so you never
-install it separately. With both installed, Fabric loads one copy (the newest).
+| Minecraft | Download | Requires |
+|---|---|---|
+| **26.3** | [`releases/terrain-diffusion-mods-1.3.4+26.3.jar`](releases/terrain-diffusion-mods-1.3.4+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **1.21.11** | [`releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
+
+Each jar holds both mods and their shared library:
+
+| Mod | In short |
+|---|---|
+| [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
+| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
+
+The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
+
+**Want only one of the two mods?** [`releases/separate-mods/`](releases/separate-mods/) has each mod as its own jar, for
+both versions. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
+same mod is installed twice.
 
 ## Requirements & installation
 
@@ -22,13 +34,12 @@ install it separately. With both installed, Fabric loads one copy (the newest).
 | Terrain Diffusion | required for Expeditions to generate anything; optional for Vast Structures |
 
 1. Install Fabric Loader for Minecraft 26.3 and put **Fabric API** in your `mods` folder.
-2. Download the jar(s) you want from [`releases/`](releases/) and drop them into `mods`. Each file is a complete,
-   ready-to-use mod.
+2. Download the one jar for your Minecraft version (table above) and drop it into `mods`. It is complete and
+   ready to use.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
 
-**Playing Minecraft 1.21.11?** [`releases/1.21.11/`](releases/1.21.11/) has both mods built for 1.21.11 (Fabric
-Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+), with the same content as the current 26.3 releases,
-wonders included. The source is in [`mc1.21.11/`](mc1.21.11/README.md).
+**About the 1.21.11 version:** it has the same content as the 26.3 version, wonders included. Its source is a separate
+build in [`mc1.21.11/`](mc1.21.11/README.md).
 
 **Prefer the version without the One-Per-World Wonders?** [`releases/pre-wonders/`](releases/pre-wonders/) holds the
 last release before them: Expeditions 1.2.0 (the six feature structures and four megastructures, with no wonders,
@@ -665,11 +676,13 @@ Requires JDK 25. One Gradle build covers all modules.
 
 | Output | Path |
 |---|---|
+| All-in-one (both mods) | `td-bundle/build/libs/terrain-diffusion-mods-<version>+26.3.jar` |
 | Vast Structures | `td-vast-structures/build/libs/td-vast-structures-<version>+26.3.jar` |
 | Expeditions | `td-expeditions/build/libs/td-expeditions-<version>+26.3.jar` |
 | TD Core (library, already nested in both) | `td-core/build/libs/td-core-<version>+26.3.jar` |
 
-To refresh `releases/` with the current drop-in jars:
+To refresh `releases/` with the current jars (the all-in-one jar plus `separate-mods/26.3/`; run the same task in
+`mc1.21.11/` for the 1.21.11 jars):
 
 ```bash
 ./gradlew collectReleases
@@ -717,9 +730,11 @@ td-core/              Shared library (nested into both mods)
   mixin/              /locate support for one-per-world placements
   world/              TerrainDiffusionDetector, TdBiomeTags
 td-vast-structures/   Vanilla structure tuning (built-in datapack) and explorer camps
+td-bundle/            The all-in-one jar: both mods nested, no code of its own
+mc1.21.11/            The same three modules (plus td-bundle) built for Minecraft 1.21.11
 td-expeditions/       Expeditions: feature structures (world/structure), megastructures (world/mega),
                       wonders (world/wonder), clue books (loot), config, tests
-releases/             Ready-to-use mod jars
+releases/             Ready-to-use jars: one all-in-one jar per Minecraft version, separate-mods/, pre-wonders/
 build.gradle          Shared build logic for every module; gradle.properties holds all versions
 ```
 

@@ -91,6 +91,17 @@ configure([project(':td-vast-structures'), project(':td-expeditions')]) {
     }
 }
 
+// The all-in-one jar: no code of its own, just both mods nested inside (each already nests TD Core).
+project(':td-bundle') {
+    base {
+        archivesName = 'terrain-diffusion-mods'
+    }
+    dependencies {
+        include project(':td-vast-structures')
+        include project(':td-expeditions')
+    }
+}
+
 // Headless worldgen tests: Fabric Loader's JUnit integration boots Minecraft's registries without a game or server.
 project(':td-expeditions') {
     dependencies {
@@ -107,15 +118,19 @@ project(':td-expeditions') {
     }
 }
 
-// Syncs releases/ to exactly the current drop-in mod jars (td-core is nested inside them, so it is not listed).
 tasks.register('collectReleases', Sync) {
+    // releases/: the all-in-one jar at the top, the separate mod jars under separate-mods/26.3/ (td-core is nested in
+    // all of them, so it is not listed). The mc1.21.11/ build and older releases are left alone.
     def mods = [':td-vast-structures', ':td-expeditions']
-    dependsOn mods.collect { "${it}:jar" }
-    from(mods.collect { project(it).tasks.named('jar') })
+    dependsOn((mods + [':td-bundle']).collect { "${it}:jar" })
     into rootProject.file('releases')
-    // Older releases kept for players who want them (e.g. releases/pre-wonders/); never deleted by the sync.
+    from(project(':td-bundle').tasks.named('jar'))
+    into('separate-mods/26.3') {
+        from(mods.collect { project(it).tasks.named('jar') })
+    }
     preserve {
-        include 'pre-wonders/**'
-        include '1.21.11/**'   // built by the separate mc1.21.11/ project
+        include '**'
+        exclude '*+26.3.jar'
+        exclude 'separate-mods/26.3/**'
     }
 }

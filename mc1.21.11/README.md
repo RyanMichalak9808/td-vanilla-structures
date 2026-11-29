@@ -10,14 +10,12 @@ wonders included.
 | Fabric API | 0.141.6+1.21.11 or newer |
 | Java | 21 or newer |
 
-Ready-to-use jars: [`../releases/1.21.11/`](../releases/1.21.11/).
+**Download:** [`../releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](../releases/terrain-diffusion-mods-1.3.4+1.21.11.jar),
+one jar with both mods and TD Core. It has the same content as Expeditions 1.3.4 and Vast Structures 1.0.4 for 26.3.
 
-| Jar | Same content as |
-|---|---|
-| `td-expeditions-1.3.4+1.21.11.jar` | Expeditions 1.3.4 for 26.3 |
-| `td-vast-structures-1.0.4+1.21.11.jar` | Vast Structures 1.0.4 for 26.3 |
-
-TD Core 1.3.0 is nested inside both. **Do not mix them with the 26.3 jars.**
+If you only want one of the mods, the separate jars are in
+[`../releases/separate-mods/1.21.11/`](../releases/separate-mods/1.21.11/). Use either the all-in-one jar or the separate
+jars, never both.
 
 ## What differs from the 26.3 code
 Gameplay is identical: the headless tests build every structure and wonder block-for-block the same as the 26.3
@@ -35,6 +33,7 @@ version. The source differs only where 1.21.11's APIs and data formats do.
 - **One-per-world placement:** it registers a `StructurePlacementType`.
 - **Wonder registry:** the saved file is `data/td_core_unique_wonders.dat` in the world's Overworld folder.
 - **Fabric API names:** `ServerWorldEvents.LOAD` and `ServerTickEvents.END_WORLD_TICK`.
+- **Mixins:** the mixin configs declare Java 21 compatibility, so the mods run on Java 21.
 
 **Data:**
 - `worldgen/configured_feature` instead of `worldgen/feature`.
@@ -52,4 +51,4 @@ cd mc1.21.11
 JAVA_HOME=/path/to/jdk-25 ./gradlew build collectReleases
 ```
 
-`collectReleases` writes the remapped jars to `../releases/1.21.11/`.
+`collectReleases` writes the all-in-one jar to `../releases/` and the separate jars to `../releases/separate-mods/1.21.11/`.
