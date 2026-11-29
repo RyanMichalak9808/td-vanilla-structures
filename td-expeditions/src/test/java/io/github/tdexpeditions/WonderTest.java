@@ -171,6 +171,27 @@ class WonderTest {
     }
 
     @Test
+    void atlasSavedBeforeTheHunchedPoseKeepsItsOriginalPose() {
+        Case c = CASES.get(Wonder.ATLAS_MONOLITH);
+        StructurePlan plan = WonderPlans.planAt(Wonder.ATLAS_MONOLITH, sampler(c.terrain(), c.sea()), CX, CZ, 12345L).orElseThrow();
+        CompoundTag saved = StructurePlans.save(plan);
+        assertEquals(io.github.tdexpeditions.world.wonder.AtlasPlan.class, StructurePlans.load(saved).getClass());
+        // A plan saved by 1.3.0-1.3.2 has no pose key: it must keep building the upright pose.
+        CompoundTag legacy = saved.copy();
+        legacy.getCompound("data").orElseThrow().remove("pose");
+        StructurePlan old = StructurePlans.load(legacy);
+        assertEquals(io.github.tdexpeditions.world.wonder.AtlasPlanV1.class, old.getClass());
+        assertEquals(plan.header(), old.header());
+        // ... and re-saving it keeps it legacy.
+        assertEquals(io.github.tdexpeditions.world.wonder.AtlasPlanV1.class, StructurePlans.load(StructurePlans.save(old)).getClass());
+        TestWorld a = new TestWorld(c.terrain(), c.sea()), b = new TestWorld(c.terrain(), c.sea());
+        BoundingBox all = new BoundingBox(-30_000_000, -64, -30_000_000, 30_000_000, 320, 30_000_000);
+        old.build(StructurePlacer3D.clipped(a.level, old.origin(), old.facing(), old.header().seed(), all));
+        plan.build(StructurePlacer3D.clipped(b.level, plan.origin(), plan.facing(), plan.header().seed(), all));
+        assertNotEquals(a.writes, b.writes, "legacy and hunched poses should differ");
+    }
+
+    @Test
     void registryNeverAllowsASecondStart() {
         UniqueWonderRegistry registry = new UniqueWonderRegistry();
         BlockPos site = new BlockPos(5000, 70, -1200);

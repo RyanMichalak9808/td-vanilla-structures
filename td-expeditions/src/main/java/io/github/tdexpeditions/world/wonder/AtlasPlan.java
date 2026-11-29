@@ -26,8 +26,11 @@ import java.util.Set;
  * on the world-sphere he carries. The 48-block sphere is wrapped in seas and continents, girdled by gilded meridian
  * bands, and streaked with glass-sealed waterfalls running down from a lake on its crown.
  *
+ * <p>He kneels hunched far forward under the weight, head bowed low before his chest, the sphere resting across his
+ * upper back and steadied by both raised hands.
+ *
  * <p>Inside, a staircase climbs from a door in the kneeling knee: a spiral up the thigh, through a chamber in the
- * pelvis, a spiral up the torso to the shoulders, a ramp along the right upper arm, a ladder up the forearm, and a
+ * pelvis, a spiral leaning forward with the spine up the bent torso to the shoulders, a ramp along the right upper arm, a ladder up the forearm, and a
  * tunnel through the palm into the Celestial Core Vault at the sphere's heart, where Aethelon, Warden of the Sphere,
  * keeps the {@code celestial_vault} chest.
  *
@@ -40,7 +43,7 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     static final int MAX_SLOPE = 5;
     static final int MIN_Y = 62, MAX_Y = 95;
     static final int PLINTH_X = 30, PLINTH_BACK = -38, PLINTH_FRONT = 37, PLINTH_TOP = 4;
-    static final double SX = 0, SY = 150, SZ = -5, SR = 24; // the world-sphere
+    static final double SX = 0, SY = 150, SZ = 12, SR = 24; // the world-sphere, resting on his upper back
     static final int CORE_R = 10, CORE_FLOOR = 146;
     static final int TOP = 185;
 
@@ -106,7 +109,17 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
         return Optional.of(new AtlasPlan(new Header(new BlockPos(x, max, z), facing, seed), random.nextLong()));
     }
 
-    public static AtlasPlan load(Header header, CompoundTag data) {
+    /** Current pose version, saved with every new plan. */
+    static final int POSE = 2;
+
+    /**
+     * Loads a saved plan. Plans saved before the hunched pose (no {@code pose} key) keep building the upright pose
+     * they started with ({@link AtlasPlanV1}), so a partly generated Atlas never tears at chunk borders.
+     */
+    public static StructurePlan load(Header header, CompoundTag data) {
+        if (data.getIntOr("pose", 1) < POSE) {
+            return AtlasPlanV1.load(header, data);
+        }
         return new AtlasPlan(header, data.getLongOr("noise", 0L));
     }
 
@@ -118,38 +131,45 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     @Override
     public void save(CompoundTag data) {
         data.putLong("noise", noiseSalt);
+        data.putInt("pose", POSE);
     }
 
     // ------------------------------------------------------------------------------------------------
     // The titan
     // ------------------------------------------------------------------------------------------------
 
-    static final Sculpt.Solid LEFT_LEG = Sculpt.capsule(-10, 48, -4, -10, 10, -2, 9, 7)          // kneeling thigh
-            .or(Sculpt.capsule(-10, 9, -2, -10, 9, -28, 7, 5))                                  // shin along the ground
-            .or(Sculpt.ellipsoid(-10, 8, -33, 4.5, 3.5, 5));                                    // foot
-    static final Sculpt.Solid RIGHT_LEG = Sculpt.capsule(10, 48, -4, 11, 52, 24, 9, 7.5)        // raised thigh
-            .or(Sculpt.capsule(11, 52, 24, 11, 9, 26, 7.5, 5.5))                                // shin
-            .or(Sculpt.ellipsoid(11, 7, 30, 5.5, 3.5, 7));                                      // foot
-    static final Sculpt.Solid TORSO = Sculpt.ellipsoid(0, 50, -4, 17, 9, 11)                   // pelvis
-            .or(Sculpt.capsule(0, 52, -4, 0, 80, -4, 13, 14))                                   // abdomen
-            .or(Sculpt.ellipsoid(0, 92, -5, 18, 17, 12))                                        // chest
-            .or(Sculpt.sphere(-18, 104, -5, 8)).or(Sculpt.sphere(18, 104, -5, 8))               // shoulders
-            .or(Sculpt.capsule(0, 104, -3, 0, 112, 0, 6.5, 5.5))                                // neck
-            .or(Sculpt.ellipsoid(0, 117, 2, 7, 8.5, 7.5));                                      // bowed head
-    static final Sculpt.Solid ARMS = Sculpt.capsule(-18, 104, -5, -30, 110, -5, 7, 6)
-            .or(Sculpt.capsule(18, 104, -5, 30, 110, -5, 7, 6))
-            .or(Sculpt.capsule(-30, 110, -5, -27, 144, -5, 6, 5)).or(Sculpt.capsule(30, 110, -5, 27, 144, -5, 6, 5))
-            .or(Sculpt.ellipsoid(-26, 147, -5, 5, 4.5, 5.5)).or(Sculpt.ellipsoid(26, 147, -5, 5, 4.5, 5.5));
+    // The pose: kneeling on his left knee, right foot planted forward, torso bent far forward (about 30 degrees from
+    // upright) so the world rests across his upper back, head bowed low in front of his chest, both arms reaching up
+    // and back to steady the sphere.
+    static final double[] PELVIS = {0, 56, -6}, SHOULDERS = {0, 104, 22};
+
+    static final Sculpt.Solid LEFT_LEG = Sculpt.capsule(-10, 54, -6, -10, 10, -4, 9, 7)         // kneeling thigh
+            .or(Sculpt.capsule(-10, 9, -4, -10, 9, -30, 7, 5))                                  // shin along the ground
+            .or(Sculpt.ellipsoid(-10, 8, -34, 4.5, 3.5, 5));                                    // foot
+    static final Sculpt.Solid RIGHT_LEG = Sculpt.capsule(10, 54, -6, 11, 58, 24, 9, 7.5)        // raised thigh
+            .or(Sculpt.capsule(11, 58, 24, 11, 9, 27, 7.5, 5.5))                                // shin
+            .or(Sculpt.ellipsoid(11, 7, 31, 5.5, 3.5, 6.5));                                    // foot
+    static final Sculpt.Solid TORSO = Sculpt.ellipsoid(0, 54, -6, 17, 9, 12)                   // pelvis
+            .or(Sculpt.capsule(0, 56, -6, 0, 82, 9, 13.5, 15))                                  // abdomen, leaning
+            .or(Sculpt.capsule(0, 82, 9, 0, 102, 21, 15.5, 15))                                 // chest, leaning further
+            .or(Sculpt.sphere(0, 112, 12, 14))                                                  // the hunched back the world rests on
+            .or(Sculpt.sphere(-17, 106, 17, 8.5)).or(Sculpt.sphere(17, 106, 17, 8.5))           // shoulders
+            .or(Sculpt.capsule(0, 106, 24, 0, 100, 33, 6.5, 5.5))                               // neck, bowed forward
+            .or(Sculpt.ellipsoid(0, 96, 38, 7, 8.5, 7.5));                                      // head, hanging low
+    static final Sculpt.Solid ARMS = Sculpt.capsule(-17, 106, 18, -28, 116, 16, 7, 6)          // upper arms, raised
+            .or(Sculpt.capsule(17, 106, 18, 28, 116, 16, 7, 6))
+            .or(Sculpt.capsule(-28, 116, 16, -26, 144, 13, 6, 5)).or(Sculpt.capsule(28, 116, 16, 26, 144, 13, 6, 5))
+            .or(Sculpt.ellipsoid(-26, 147, 13, 5, 4.5, 5.5)).or(Sculpt.ellipsoid(26, 147, 13, 5, 4.5, 5.5));
     static final Sculpt.Solid TITAN = LEFT_LEG.or(RIGHT_LEG).or(TORSO).or(ARMS);
 
     /** Oxidized copper bands: belt, headband, wristbands, anklets and the loincloth panel. */
     static boolean copperBand(int x, int y, int z) {
-        return (y >= 55 && y <= 57 && Math.abs(x) <= 15)
-                || (y == 120 && Math.abs(x) <= 8)
-                || (y >= 137 && y <= 139 && Math.abs(x) >= 22)
-                || (Math.abs(z + 25) <= 1 && y <= 16 && x < 0)
-                || (y >= 13 && y <= 15 && x > 0 && z >= 22)
-                || (z >= 5 && z <= 8 && y >= 42 && y <= 54 && x >= -6 && x <= 1);
+        return (y >= 59 && y <= 61 && Math.abs(x) <= 16 && z <= 8)
+                || (y == 99 && z >= 32 && Math.abs(x) <= 8)
+                || (y >= 137 && y <= 139 && Math.abs(x) >= 21)
+                || (Math.abs(z + 27) <= 1 && y <= 16 && x < 0)
+                || (y >= 13 && y <= 15 && x > 0 && z >= 23)
+                || (z >= 4 && z <= 7 && y >= 44 && y <= 58 && x >= -7 && x <= 1);
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -159,7 +179,7 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     @Override
     public void build(StructurePlacer3D p) {
         buildPlinth(p);
-        Sculpt.fill(p, -37, PLINTH_TOP - 3, PLINTH_BACK, 37, 152, PLINTH_FRONT, TITAN,
+        Sculpt.fill(p, -37, PLINTH_TOP - 3, PLINTH_BACK, 37, 152, PLINTH_FRONT + 10, TITAN,
                 (x, y, z) -> copperBand(x, y, z) ? COPPER : BODY);
         buildSphere(p);
         buildCrownIsland(p);
@@ -332,9 +352,9 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     // The climb
     // ------------------------------------------------------------------------------------------------
 
-    static final int THIGH_X = -10, THIGH_Z = -3, WALK = PLINTH_TOP + 1;
-    static final int PELVIS_FLOOR = 48, LANDING = 103, ELBOW_X = 29, ELBOW_Y = 110, HAND_FLOOR = 146;
-    static final int ARM_Z = -5, SHAFT_X = 28;
+    static final int THIGH_X = -10, THIGH_Z = -5, WALK = PLINTH_TOP + 1;
+    static final int PELVIS_FLOOR = 52, LANDING = 103, ELBOW_X = 28, ELBOW_Y = 116, HAND_FLOOR = 146;
+    static final int ARM_Z = 17, SHAFT_X = 27, SHAFT_Z = 14, TUNNEL_Z = (int) SZ;
 
     private void buildInterior(StructurePlacer3D p) {
         BlockPalette newel = BlockPalette.of(Blocks.CHISELED_TUFF);
@@ -351,27 +371,27 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
                 (x, y, z) -> Math.hypot(x - THIGH_X, z - THIGH_Z) <= 3.5);
         Sculpt.spiralStair(p, THIGH_X, THIGH_Z, WALK, PELVIS_FLOOR, 3, Blocks.STONE_BRICK_STAIRS, newel);
         // Pelvis chamber.
-        Sculpt.carve(p, -13, PELVIS_FLOOR, -12, 13, PELVIS_FLOOR + 5, 4,
-                Sculpt.ellipsoid(0, PELVIS_FLOOR + 1, -4, 12.5, 5, 7.5).or((x, y, z) -> false));
+        Sculpt.Solid pelvisRoom = Sculpt.ellipsoid(0, PELVIS_FLOOR + 1, -6, 12.5, 5, 7.5);
+        Sculpt.carve(p, -13, PELVIS_FLOOR, -14, 13, PELVIS_FLOOR + 5, 2, pelvisRoom);
         for (int x = -12; x <= 12; x++) {
-            for (int z = -11; z <= 3; z++) {
-                if (Sculpt.ellipsoid(0, PELVIS_FLOOR + 1, -4, 12.5, 5, 7.5).contains(x, PELVIS_FLOOR, z)) {
+            for (int z = -13; z <= 1; z++) {
+                if (pelvisRoom.contains(x, PELVIS_FLOOR, z)) {
                     p.place(x, PELVIS_FLOOR - 1, z, Blocks.POLISHED_TUFF);
                 }
             }
         }
-        // Torso spiral up to the shoulder landing.
-        Sculpt.carve(p, -5, PELVIS_FLOOR, -9, 5, LANDING + 1, 1, (x, y, z) -> Math.hypot(x, z + 4) <= 4.5);
-        Sculpt.spiralStair(p, 0, -4, PELVIS_FLOOR, LANDING, 4, Blocks.STONE_BRICK_STAIRS, newel);
-        Sculpt.carve(p, -9, LANDING, -11, 9, LANDING + 4, 1, Sculpt.ellipsoid(0, LANDING + 1, -5, 8.5, 3.5, 5.5));
-        for (int x = -8; x <= 8; x++) {
-            for (int z = -10; z <= 0; z++) {
-                if (Sculpt.ellipsoid(0, LANDING + 1, -5, 8.5, 3.5, 5.5).contains(x, LANDING, z) && (x != 0 || z != -4)) {
+        // A spiral leaning forward with the spine, up through the bent torso to the shoulder landing.
+        Sculpt.leaningSpiralStair(p, 0, -7, PELVIS_FLOOR, 0, 20, LANDING, 4, Blocks.STONE_BRICK_STAIRS, newel);
+        Sculpt.Solid landing = Sculpt.ellipsoid(0, LANDING + 1, 19, 9, 3.5, 5.5);
+        Sculpt.carve(p, -10, LANDING, 12, 10, LANDING + 4, 26, landing);
+        for (int x = -9; x <= 9; x++) {
+            for (int z = 13; z <= 25; z++) {
+                if (landing.contains(x, LANDING, z) && Math.hypot(x, z - 20) > 4.6) {
                     p.place(x, LANDING - 1, z, Blocks.POLISHED_TUFF);
                 }
             }
         }
-        // Ramp along the right upper arm to the elbow.
+        // Ramp along the right upper arm, rising toward the raised elbow.
         for (int x = 6; x <= ELBOW_X; x++) {
             int y = LANDING + Math.round((ELBOW_Y - LANDING) * (x - 6) / (float) (ELBOW_X - 6));
             int prev = LANDING + Math.round((ELBOW_Y - LANDING) * (x - 7) / (float) (ELBOW_X - 6));
@@ -380,25 +400,19 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
                 p.place(x, y - 1, ARM_Z + dz, y > prev && x > 6 ? BerkPlan.stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST)
                         : Blocks.POLISHED_TUFF.defaultBlockState());
             }
-            if (y > prev && x > 6) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    p.place(x, y - 1, ARM_Z + dz, Blocks.POLISHED_TUFF);
-                    p.place(x, y - 1, ARM_Z + dz, BerkPlan.stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST));
-                }
-            }
             if (x % 6 == 0) {
                 p.place(x, y + 2, ARM_Z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
             }
         }
-        // Ladder shaft up the forearm into the palm.
-        Sculpt.carve(p, SHAFT_X - 1, ELBOW_Y, ARM_Z - 1, SHAFT_X + 1, HAND_FLOOR, ARM_Z + 1, (x, y, z) -> true);
-        Sculpt.ladder(p, SHAFT_X - 1, ARM_Z, ELBOW_Y, HAND_FLOOR - 1, Direction.EAST);
-        Sculpt.carve(p, 22, HAND_FLOOR, ARM_Z - 3, 30, HAND_FLOOR + 3, ARM_Z + 3,
-                Sculpt.ellipsoid(26, HAND_FLOOR + 1, ARM_Z, 3.5, 2.5, 3));
+        // Elbow chamber, then a ladder shaft up the raised forearm into the palm.
+        Sculpt.carve(p, SHAFT_X - 1, ELBOW_Y, SHAFT_Z - 1, ELBOW_X + 1, ELBOW_Y + 3, ARM_Z + 1, (x, y, z) -> true);
+        Sculpt.carve(p, SHAFT_X - 1, ELBOW_Y, SHAFT_Z - 1, SHAFT_X + 1, HAND_FLOOR, SHAFT_Z + 1, (x, y, z) -> true);
+        Sculpt.ladder(p, SHAFT_X - 1, SHAFT_Z, ELBOW_Y, HAND_FLOOR - 1, Direction.EAST);
+        Sculpt.Solid palm = Sculpt.ellipsoid(26, HAND_FLOOR + 1, TUNNEL_Z + 1, 3.5, 2.5, 3);
+        Sculpt.carve(p, 22, HAND_FLOOR, TUNNEL_Z - 3, 30, HAND_FLOOR + 3, TUNNEL_Z + 5, palm);
         for (int x = 22; x <= 30; x++) {
-            for (int z = ARM_Z - 3; z <= ARM_Z + 3; z++) {
-                if (Sculpt.ellipsoid(26, HAND_FLOOR + 1, ARM_Z, 3.5, 2.5, 3).contains(x, HAND_FLOOR, z)
-                        && !(Math.abs(x - SHAFT_X) <= 1 && Math.abs(z - ARM_Z) <= 1)) {
+            for (int z = TUNNEL_Z - 3; z <= TUNNEL_Z + 5; z++) {
+                if (palm.contains(x, HAND_FLOOR, z) && !(Math.abs(x - SHAFT_X) <= 1 && Math.abs(z - SHAFT_Z) <= 1)) {
                     p.place(x, HAND_FLOOR - 1, z, Blocks.POLISHED_TUFF);
                 }
             }
@@ -406,8 +420,8 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
         // Tunnel through the palm and the sphere's shell into the core.
         for (int x = 9; x <= 24; x++) {
             for (int dz = -1; dz <= 1; dz++) {
-                p.carveInteriorAir(x, HAND_FLOOR, ARM_Z + dz, x, HAND_FLOOR + 2, ARM_Z + dz);
-                p.place(x, HAND_FLOOR - 1, ARM_Z + dz, x % 4 == 0 ? Blocks.GOLD_BLOCK : Blocks.POLISHED_TUFF);
+                p.carveInteriorAir(x, HAND_FLOOR, TUNNEL_Z + dz, x, HAND_FLOOR + 2, TUNNEL_Z + dz);
+                p.place(x, HAND_FLOOR - 1, TUNNEL_Z + dz, x % 4 == 0 ? Blocks.GOLD_BLOCK : Blocks.POLISHED_TUFF);
             }
         }
     }
@@ -439,7 +453,7 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
         // Re-open the tunnel mouth through the inner shell.
         for (int x = 9; x <= 11; x++) {
             for (int dz = -1; dz <= 1; dz++) {
-                p.carveInteriorAir(x, CORE_FLOOR, ARM_Z + dz, x, CORE_FLOOR + 2, ARM_Z + dz);
+                p.carveInteriorAir(x, CORE_FLOOR, TUNNEL_Z + dz, x, CORE_FLOOR + 2, TUNNEL_Z + dz);
             }
         }
         int cx = (int) SX, cz = (int) SZ;
@@ -467,7 +481,7 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
         p.spawnGuardianBoss(WonderGuardians.AETHELON, id, (int) SX + 3, CORE_FLOOR, (int) SZ);
         p.spawnEliteGuard(WonderGuardians.SENTINEL_STRAY, id, -PLINTH_X + 6, WALK, PLINTH_FRONT - 4);
         p.spawnEliteGuard(WonderGuardians.SENTINEL_STRAY, id, PLINTH_X - 6, WALK, PLINTH_FRONT - 4);
-        p.spawnEliteGuard(WonderGuardians.SENTINEL_BREEZE, id, -5, PELVIS_FLOOR, -4);
-        p.spawnEliteGuard(WonderGuardians.SENTINEL_BREEZE, id, 5, LANDING, -5);
+        p.spawnEliteGuard(WonderGuardians.SENTINEL_BREEZE, id, -6, PELVIS_FLOOR, -6);
+        p.spawnEliteGuard(WonderGuardians.SENTINEL_BREEZE, id, -6, LANDING, 19);
     }
 }

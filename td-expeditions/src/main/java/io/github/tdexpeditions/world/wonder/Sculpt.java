@@ -114,6 +114,52 @@ final class Sculpt {
         }
     }
 
+    /**
+     * A spiral staircase whose axis leans: it climbs from walking level {@code y0} around centre {@code (x0, z0)} to
+     * walking level {@code y1} around {@code (x1, z1)}, the centre sliding linearly with height, so it can follow a
+     * leaning body. Carves its own shaft of {@code radius + 0.5}, then places a newel and one tread per block of rise
+     * (16 per turn), each wedge laid around the centre at its own height.
+     */
+    static void leaningSpiralStair(StructurePlacer3D p, double x0, double z0, int y0, double x1, double z1, int y1,
+                                   int radius, Block stairs, BlockPalette newel) {
+        int minX = (int) Math.floor(Math.min(x0, x1)) - radius - 2, maxX = (int) Math.ceil(Math.max(x0, x1)) + radius + 2;
+        int minZ = (int) Math.floor(Math.min(z0, z1)) - radius - 2, maxZ = (int) Math.ceil(Math.max(z0, z1)) + radius + 2;
+        java.util.function.IntToDoubleFunction cx = y -> x0 + (x1 - x0) * (y - y0) / (double) (y1 - y0);
+        java.util.function.IntToDoubleFunction cz = y -> z0 + (z1 - z0) * (y - y0) / (double) (y1 - y0);
+        carve(p, minX, y0, minZ, maxX, y1 + 2, maxZ, (x, y, z) -> {
+            int yy = (int) Math.max(y0, Math.min(y1, y));
+            return Math.hypot(x - cx.applyAsDouble(yy), z - cz.applyAsDouble(yy)) <= radius + 0.5;
+        });
+        for (int y = y0 - 1; y <= y1; y++) {
+            int yy = Math.max(y0, y);
+            p.place((int) Math.round(cx.applyAsDouble(yy)), y, (int) Math.round(cz.applyAsDouble(yy)), newel);
+        }
+        for (int t = y0 - 1; t < y1; t++) {
+            int sector = (t - (y0 - 1)) & 15;
+            int yy = Math.max(y0, t);
+            double ccx = cx.applyAsDouble(yy), ccz = cz.applyAsDouble(yy);
+            int ncx = (int) Math.round(ccx), ncz = (int) Math.round(ccz);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if ((dx == 0 && dz == 0) || dx * dx + dz * dz > radius * radius + radius) {
+                        continue;
+                    }
+                    double angle = Math.atan2(dz, dx);
+                    if (angle < 0) {
+                        angle += Math.PI * 2;
+                    }
+                    if (((int) Math.floor(angle / (Math.PI * 2) * 16) & 15) != sector) {
+                        continue;
+                    }
+                    double tx = -Math.sin(angle), tz = Math.cos(angle);
+                    Direction up = Math.abs(tx) > Math.abs(tz) ? (tx > 0 ? Direction.EAST : Direction.WEST)
+                            : (tz > 0 ? Direction.SOUTH : Direction.NORTH);
+                    p.place(ncx + dx, t, ncz + dz, stairs.defaultBlockState().setValue(StairBlock.FACING, up));
+                }
+            }
+        }
+    }
+
     /** A ladder on the face of the block at {@code (x, y, z)} toward {@code facing}, from y0 to y1 inclusive. */
     static void ladder(StructurePlacer3D p, int x, int z, int y0, int y1, Direction facing) {
         BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing);

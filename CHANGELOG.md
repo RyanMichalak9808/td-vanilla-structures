@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-29: Terrain Diffusion Expeditions 1.3.3
+
+### Changed
+- **Atlas Holding the World now kneels hunched under the world** instead of standing upright:
+  - his torso bends about 30° forward;
+  - his head hangs low before his chest;
+  - the sphere rests across his upper back, steadied by both raised hands.
+- The internal climb follows the new pose: the torso staircase is now a spiral that leans forward with the spine, and
+  the arm ramp, forearm ladder and palm tunnel follow the raised arm.
+- The height (185 blocks), footprint, vault and guardians are unchanged.
+- Atlases in existing worlds keep the upright pose, including one that was only partly generated, so it never tears
+  at chunk borders. Plans now save a `pose` version; plans saved by 1.3.0–1.3.2 have none and keep building upright.
+  Only newly planned Atlases are hunched.
+
 ## 2026-11-28: Pre-wonders release added to `releases/`
 
 ### Added
