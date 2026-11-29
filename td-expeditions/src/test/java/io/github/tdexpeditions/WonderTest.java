@@ -189,6 +189,18 @@ class WonderTest {
         old.build(StructurePlacer3D.clipped(a.level, old.origin(), old.facing(), old.header().seed(), all));
         plan.build(StructurePlacer3D.clipped(b.level, plan.origin(), plan.facing(), plan.header().seed(), all));
         assertNotEquals(a.writes, b.writes, "legacy and hunched poses should differ");
+
+        // A plan saved by 1.3.3 (pose 2, the round hump) keeps that back; new plans get the broad back (pose 3).
+        CompoundTag pose2 = saved.copy();
+        pose2.getCompound("data").orElseThrow().putInt("pose", 2);
+        StructurePlan hump = StructurePlans.load(pose2);
+        assertEquals(2, ((io.github.tdexpeditions.world.wonder.AtlasPlan) hump).pose());
+        assertEquals(2, ((io.github.tdexpeditions.world.wonder.AtlasPlan) StructurePlans.load(StructurePlans.save(hump))).pose(),
+                "re-saving must keep pose 2");
+        assertEquals(3, ((io.github.tdexpeditions.world.wonder.AtlasPlan) plan).pose(), "new plans use the broad back");
+        TestWorld h = new TestWorld(c.terrain(), c.sea());
+        hump.build(StructurePlacer3D.clipped(h.level, hump.origin(), hump.facing(), hump.header().seed(), all));
+        assertNotEquals(h.writes, b.writes, "the 1.3.3 hump and the broad back should differ");
     }
 
     @Test

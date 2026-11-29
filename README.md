@@ -6,7 +6,7 @@ Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 | Mod | Jar | In short |
 |---|---|---|
 | [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | [`releases/td-vast-structures-1.0.4+26.3.jar`](releases/td-vast-structures-1.0.4+26.3.jar) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
-| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.3+26.3.jar`](releases/td-expeditions-1.3.3+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
+| [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | [`releases/td-expeditions-1.3.4+26.3.jar`](releases/td-expeditions-1.3.4+26.3.jar) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
 
 Install either mod or both. They share a library, **TD Core** (`td_core`), which is nested inside each jar, so you never
 install it separately. With both installed, Fabric loads one copy (the newest).
@@ -370,7 +370,7 @@ Y 135, with a grassy plateau around them.
 #### Atlas Holding the World (`td_expeditions:atlas_monolith`)
 A kneeling titan of stone bricks, tuff and oxidized copper, 185 blocks from his plinth to the treetops, hunched far
 forward under a 48-block world-sphere. His torso bends about 30° from upright and his head hangs low before his chest.
-The world rests across his upper back, steadied by both raised hands.
+The world rests across his broad, flat shoulders where his spine curves up to meet it, steadied by both raised hands.
 - The sphere is wrapped in seas, continents, deserts and polar ice, girdled by raised gold meridian and equator
   bands, and streaked with four glass-sealed waterfalls running from the lake on its floating crown island.
 - A 61×76 stepped plinth with a gold inlay ring and four copper-banded Sky-Pillars crowned with braziers.

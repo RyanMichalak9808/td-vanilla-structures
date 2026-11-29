@@ -37,7 +37,7 @@ import java.util.Set;
  * <p>Local frame: {@code +z} is the titan's front; {@code y = 0} is the base of the plinth (whose top is at
  * {@code y = 4}).
  */
-public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan {
+public record AtlasPlan(Header header, long noiseSalt, int pose) implements StructurePlan {
     public static final Identifier TYPE = Wonder.ATLAS_MONOLITH.identifier();
     static final int HALF = 37;             // 75 x 75 footprint
     static final int MAX_SLOPE = 5;
@@ -106,21 +106,25 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
         }
         RandomSource random = RandomSource.create(seed);
         Direction facing = Direction.from2DDataValue(random.nextInt(4));
-        return Optional.of(new AtlasPlan(new Header(new BlockPos(x, max, z), facing, seed), random.nextLong()));
+        return Optional.of(new AtlasPlan(new Header(new BlockPos(x, max, z), facing, seed), random.nextLong(), POSE));
     }
 
-    /** Current pose version, saved with every new plan. */
-    static final int POSE = 2;
+    /**
+     * Current pose version, saved with every new plan: 1 = upright ({@link AtlasPlanV1}), 2 = hunched with a round
+     * hump on the back (Expeditions 1.3.3), 3 = hunched with broad shoulders across the back.
+     */
+    static final int POSE = 3;
 
     /**
      * Loads a saved plan. Plans saved before the hunched pose (no {@code pose} key) keep building the upright pose
      * they started with ({@link AtlasPlanV1}), so a partly generated Atlas never tears at chunk borders.
      */
     public static StructurePlan load(Header header, CompoundTag data) {
-        if (data.getIntOr("pose", 1) < POSE) {
+        int pose = data.getIntOr("pose", 1);
+        if (pose < 2) {
             return AtlasPlanV1.load(header, data);
         }
-        return new AtlasPlan(header, data.getLongOr("noise", 0L));
+        return new AtlasPlan(header, data.getLongOr("noise", 0L), Math.min(pose, POSE));
     }
 
     @Override
@@ -131,7 +135,7 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     @Override
     public void save(CompoundTag data) {
         data.putLong("noise", noiseSalt);
-        data.putInt("pose", POSE);
+        data.putInt("pose", pose);
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -152,7 +156,6 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     static final Sculpt.Solid TORSO = Sculpt.ellipsoid(0, 54, -6, 17, 9, 12)                   // pelvis
             .or(Sculpt.capsule(0, 56, -6, 0, 82, 9, 13.5, 15))                                  // abdomen, leaning
             .or(Sculpt.capsule(0, 82, 9, 0, 102, 21, 15.5, 15))                                 // chest, leaning further
-            .or(Sculpt.sphere(0, 112, 12, 14))                                                  // the hunched back the world rests on
             .or(Sculpt.sphere(-17, 106, 17, 8.5)).or(Sculpt.sphere(17, 106, 17, 8.5))           // shoulders
             .or(Sculpt.capsule(0, 106, 24, 0, 100, 33, 6.5, 5.5))                               // neck, bowed forward
             .or(Sculpt.ellipsoid(0, 96, 38, 7, 8.5, 7.5));                                      // head, hanging low
@@ -160,7 +163,17 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
             .or(Sculpt.capsule(17, 106, 18, 28, 116, 16, 7, 6))
             .or(Sculpt.capsule(-28, 116, 16, -26, 144, 13, 6, 5)).or(Sculpt.capsule(28, 116, 16, 26, 144, 13, 6, 5))
             .or(Sculpt.ellipsoid(-26, 147, 13, 5, 4.5, 5.5)).or(Sculpt.ellipsoid(26, 147, 13, 5, 4.5, 5.5));
-    static final Sculpt.Solid TITAN = LEFT_LEG.or(RIGHT_LEG).or(TORSO).or(ARMS);
+    /**
+     * The upper back the world rests on: a broad, flattened mass of shoulders and trapezius, wider than the chest and
+     * low across it, with the shoulder blades standing out beneath, so it reads as muscle under load.
+     */
+    static final Sculpt.Solid BROAD_BACK = Sculpt.capsule(0, 100, 19, 0, 116, 12, 14, 10.5)      // spine curving up under the world
+            .or(Sculpt.ellipsoid(0, 111, 16, 19, 6, 9))                                        // broad, flat shoulders
+            .or(Sculpt.ellipsoid(-8, 107, 8, 7, 7, 4.5)).or(Sculpt.ellipsoid(8, 107, 8, 7, 7, 4.5)); // shoulder blades
+    /** Pose 2's back (1.3.3): a round hump, kept so Atlases begun in 1.3.3 finish the same. */
+    static final Sculpt.Solid HUMP_BACK = Sculpt.sphere(0, 112, 12, 14);
+    static final Sculpt.Solid TITAN = LEFT_LEG.or(RIGHT_LEG).or(TORSO).or(ARMS).or(BROAD_BACK);
+    static final Sculpt.Solid TITAN_POSE_2 = LEFT_LEG.or(RIGHT_LEG).or(TORSO).or(ARMS).or(HUMP_BACK);
 
     /** Oxidized copper bands: belt, headband, wristbands, anklets and the loincloth panel. */
     static boolean copperBand(int x, int y, int z) {
@@ -179,7 +192,7 @@ public record AtlasPlan(Header header, long noiseSalt) implements StructurePlan 
     @Override
     public void build(StructurePlacer3D p) {
         buildPlinth(p);
-        Sculpt.fill(p, -37, PLINTH_TOP - 3, PLINTH_BACK, 37, 152, PLINTH_FRONT + 10, TITAN,
+        Sculpt.fill(p, -37, PLINTH_TOP - 3, PLINTH_BACK, 37, 152, PLINTH_FRONT + 10, pose == 2 ? TITAN_POSE_2 : TITAN,
                 (x, y, z) -> copperBand(x, y, z) ? COPPER : BODY);
         buildSphere(p);
         buildCrownIsland(p);

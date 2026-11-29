@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-11-29: Terrain Diffusion Expeditions 1.3.4
+
+### Fixed
+- **Atlas no longer has a giant round bulb in the middle of his back.** The 28-block sphere that formed his hunched
+  upper back is replaced by:
+  - a spine that curves up in one continuous line to meet the world;
+  - broad, flat shoulders across his back, with the shoulder blades standing out beneath.
+
+  The world still rests on his shoulders and the internal climb is unchanged.
+- Atlases begun with 1.3.3 (pose 2) keep their original back when their remaining chunks generate, so they never tear
+  at chunk borders. Upright Atlases from 1.3.0–1.3.2 are likewise unchanged.
+
 ## 2026-11-29: Terrain Diffusion Expeditions 1.3.3
 
 ### Changed
