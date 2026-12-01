@@ -134,6 +134,11 @@ Minecraft builds stone and dirt foundations under these structures instead of le
 | All five villages, standard ruined portal | `beard_thin` |
 | Pillager outpost, desert pyramid, jungle temple | `beard_box` (a full foundation box) |
 
+### Ancient cities at the right depth
+Terrain Diffusion worlds are deeper than vanilla at higher scales (floor -64 at scale 1 down to -464 at scale 6).
+Ancient cities start 37 blocks above the world floor instead of at a fixed Y -27: the same height in a vanilla world,
+and on the underlands cavern floor in every Terrain Diffusion scale.
+
 ### Denser spacing
 Spacing and separation (in chunks) are about 30% lower, so vast terrain has steady points of interest:
 

@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-01: Vast Structures 1.0.5
+
+### Changed
+- **Ancient cities follow Terrain Diffusion's deeper worlds.** Their start height is now 37 blocks above the
+  world floor instead of a fixed Y -27, which is the same spot in a vanilla world (floor -64) and keeps them on the
+  underlands cavern floor at every Terrain Diffusion scale (for example Y -107 at scale 2, Y -427 at scale 6).
+  Tested at scale 2: located 960 blocks from spawn, built at Y -115 to -108 inside a deep dark grotto.
+
 ## 2026-11-29: One jar per Minecraft version
 
 ### Added
