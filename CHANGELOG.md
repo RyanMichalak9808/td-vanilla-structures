@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-03: Vast Structures 1.0.6
+
+### Changed
+- **Vanilla structures spawn at vanilla rates again.** The structure-set overrides that made villages, outposts,
+  ruined portals, trail ruins, temples, igloos, swamp huts and shipwrecks about 30% denser are removed, so Minecraft's
+  own spacing applies (for example villages 34/8 chunks instead of 24/6). The extra biomes, foundations on steep
+  terrain and the ancient city depth fix stay.
+- **Explorer camps are about 25 times rarer:** 1 per 2,000 chunks instead of 1 per 80. Before, the nearest camp was
+  usually only about 70 blocks away; now it is usually 350 or more.
+- All-in-one jar: `releases/terrain-diffusion-mods-1.3.5+26.3.jar` (Expeditions 1.3.4 + Vast Structures 1.0.6).
+  The 1.21.11 port is unchanged.
+
 ## 2026-12-01: Vast Structures 1.0.5
 
 ### Changed

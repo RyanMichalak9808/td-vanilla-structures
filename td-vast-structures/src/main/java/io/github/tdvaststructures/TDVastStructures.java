@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  * <p>Two halves:
  * <ul>
  *   <li>A built-in, always-enabled datapack ({@code resourcepacks/vast_structures}) that overrides vanilla
- *       structure biome tags, structure terrain adaptation and structure-set spacing so vanilla structures
+ *       structure biome tags, structure terrain adaptation and ancient city depth so vanilla structures
  *       generate reliably across Terrain Diffusion's very large, steep landscapes.</li>
  *   <li>A small "explorer camp" surface feature with its own loot table, injected into every Overworld biome.</li>
  * </ul>

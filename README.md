@@ -7,7 +7,7 @@ Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/terrain-diffusion-mods-1.3.4+26.3.jar`](releases/terrain-diffusion-mods-1.3.4+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **26.3** | [`releases/terrain-diffusion-mods-1.3.5+26.3.jar`](releases/terrain-diffusion-mods-1.3.5+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
 | **1.21.11** | [`releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
@@ -98,7 +98,7 @@ test it in a normal world.
 
 **Mod ID:** `td_vast_structures`. **Works in:** every world, Terrain Diffusion or not.
 
-A built-in, always-enabled datapack (`td_vast_structures:vast_structures`) changes where and how often **vanilla**
+A built-in, always-enabled datapack (`td_vast_structures:vast_structures`) changes where **vanilla**
 structures generate, and adds one new small feature, the explorer camp. Nothing needs to be installed or enabled by
 hand.
 
@@ -139,24 +139,16 @@ Terrain Diffusion worlds are deeper than vanilla at higher scales (floor -64 at 
 Ancient cities start 37 blocks above the world floor instead of at a fixed Y -27: the same height in a vanilla world,
 and on the underlands cavern floor in every Terrain Diffusion scale.
 
-### Denser spacing
-Spacing and separation (in chunks) are about 30% lower, so vast terrain has steady points of interest:
-
-| Structure set | Spacing | Separation |
-|---|---|---|
-| Villages | 34 → **24** | 8 → **6** |
-| Pillager outposts | 32 → **22** | 8 → **6** |
-| Ruined portals | 40 → **28** | 15 → **10** |
-| Trail ruins | 34 → **24** | 8 → **6** |
-| Desert pyramids, jungle temples, igloos, swamp huts | 32 → **22** | 8 → **6** |
-| Shipwrecks | 24 → **17** | 4 → **3** |
+### Vanilla spacing
+Since 1.0.6 structures use Minecraft's own spacing (villages every 34 chunks with 8 separation, and so on); only the
+biomes, foundations and ancient city depth above are changed.
 
 ### Explorer camp (`td_vast_structures:explorer_camp`)
 | | |
 |---|---|
 | **Size** | 7×7 blocks, up to 3 tall |
 | **Where** | Any Overworld land biome (not oceans or rivers) |
-| **Rarity** | About 1 per 80 chunks (random, not a grid) |
+| **Rarity** | About 1 per 2,000 chunks (random, not a grid) |
 | **Conditions** | Dry, sturdy ground (not leaves, logs or ice); the 7×7 footprint must be within 2 blocks of the centre's height |
 | **Contents** | A campfire (lit 70% of the time) on a coarse-dirt and gravel patch, a crumbling cobblestone ruin wall, a lantern on a wall post, a spruce log bench, and a supply barrel |
 
