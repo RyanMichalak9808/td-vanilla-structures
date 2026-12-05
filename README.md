@@ -1,13 +1,14 @@
 # td-vanilla-structures
 
 Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
-[Terrain Diffusion](https://github.com/deforcy/terrain-diffusion-mc_deforce) worth exploring.
+[Turbocharged Terrain Diffusion](https://github.com/RyanMichalak9808/turbocharged-terrain-diffusion-mc) (TTD 3.9.0 and
+newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, without the TTD-only speed-ups below.
 
 **One jar per Minecraft version, both mods included:**
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/terrain-diffusion-mods-1.3.5+26.3.jar`](releases/terrain-diffusion-mods-1.3.5+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **26.3** | [`releases/1.4.0/terrain-diffusion-mods-1.4.0+26.3.jar`](releases/1.4.0/terrain-diffusion-mods-1.4.0+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
 | **1.21.11** | [`releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
@@ -19,8 +20,8 @@ Each jar holds both mods and their shared library:
 
 The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
 
-**Want only one of the two mods?** [`releases/separate-mods/`](releases/separate-mods/) has each mod as its own jar, for
-both versions. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
+**Want only one of the two mods?** [`releases/1.4.0/separate-mods/`](releases/1.4.0/separate-mods/) has each 26.3 mod
+as its own jar, and [`releases/separate-mods/1.21.11/`](releases/separate-mods/1.21.11/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
 same mod is installed twice.
 
 ## Requirements & installation
@@ -38,7 +39,7 @@ same mod is installed twice.
    ready to use.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
 
-**About the 1.21.11 version:** it has the same content as the 26.3 version, wonders included. Its source is a separate
+**About the 1.21.11 version:** it has the same structures as the 26.3 version, wonders included, but not the 1.4.0 Turbocharged Terrain Diffusion support (TTD is 26.3 only). Its source is a separate
 build in [`mc1.21.11/`](mc1.21.11/README.md).
 
 **Prefer the version without the One-Per-World Wonders?** [`releases/pre-wonders/`](releases/pre-wonders/) holds the
@@ -180,6 +181,24 @@ foundations down to solid ground, air carved out of hillsides, and rotation to a
   `/place` find nothing.
 - **Feature structures:** the placement step emits no positions, and each structure checks again before placing a
   single block.
+
+### With Turbocharged Terrain Diffusion (TTD)
+Expeditions 1.4.0 is built for TTD 3.9.0 (Fabric 26.3, Java 25). TTD is optional at build time: every hook below is
+looked up by reflection and skipped when it is missing.
+- **Heights follow the world scale.** TTD stretches everything above sea level by its world scale (1-6). Every height
+  rule (cliff wonders, Atlas's coastal plain, the colosseum, the Titan's Stairway summit and the six feature
+  structures) was written for scale 2, TTD's default, and is now stretched the same way: at scale 6 the Grand
+  Mountain Archive looks for a cliff between Y 279 and 564 instead of Y 135 and 230. Below sea level nothing moves.
+  Scale 2 worlds behave exactly as before.
+- **Wonder site searches use TTD's coarse map.** Finding a wonder's site probes thousands of far, ungenerated
+  columns; in TTD each exact probe would build AI terrain tiles. The search now screens every candidate on the coarse
+  map first (elevation band, open sea) and only builds real terrain for the few that could fit, at most 1,500 per
+  wonder. The chosen site is always checked on the exact terrain.
+- **Searches wait for TTD.** The site search starts after TTD has bound the world's seed and scale, so it never reads
+  terrain from the wrong seed.
+- **Clear of Overboost.** Megastructures and wonders keep 8 chunks away from any spot where TTD's own Overboost
+  mega-structures (`terrain-diffusion-mc:overboost`) may start, so the two never land on top of each other. This
+  costs roughly one megastructure in eight.
 
 Terrain Diffusion has no chunk generator class of its own. Its world preset uses the vanilla `minecraft:noise`
 generator with Terrain Diffusion noise settings (`terrain-diffusion-mc:terrain_diffusion`) and a Terrain Diffusion
@@ -678,8 +697,8 @@ Requires JDK 25. One Gradle build covers all modules.
 | Expeditions | `td-expeditions/build/libs/td-expeditions-<version>+26.3.jar` |
 | TD Core (library, already nested in both) | `td-core/build/libs/td-core-<version>+26.3.jar` |
 
-To refresh `releases/` with the current jars (the all-in-one jar plus `separate-mods/26.3/`; run the same task in
-`mc1.21.11/` for the 1.21.11 jars):
+To copy the current jars to `releases/<bundle version>/` (the all-in-one jar plus `separate-mods/`; run the same task
+in `mc1.21.11/` for the 1.21.11 jars):
 
 ```bash
 ./gradlew collectReleases

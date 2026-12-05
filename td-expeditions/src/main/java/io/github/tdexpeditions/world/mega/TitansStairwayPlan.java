@@ -64,7 +64,7 @@ public record TitansStairwayPlan(Header header, int rise) implements StructurePl
                 }
             }
         }
-        if (sy < MIN_SUMMIT_Y) {
+        if (sy < terrain.altitude().y(MIN_SUMMIT_Y)) {
             return Optional.empty();
         }
         // 2. Walk down each side until the drop reaches 60; keep the side whose slope matches the stair's length and

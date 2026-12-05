@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.Optional;
+import io.github.tdmods.core.world.TdAltitude;
 
 /**
  * Abandoned River Lumber Mill on a flat riverbank or forest clearing (slope <= 2, Y 60..95).
@@ -61,9 +62,9 @@ public record AbandonedLumberMillFeature() implements ExpeditionFeature {
     }
 
     @Override
-    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin, TdAltitude altitude) {
         Optional<StructurePlacer3D> site = SiteSurvey.findSite(level, random, origin, 6, 14, center -> {
-            if (center.getY() < 60 || center.getY() > 95) {
+            if (center.getY() < altitude.y(60) || center.getY() > altitude.y(95)) {
                 return Optional.empty();
             }
             // Local +x is facing.getCounterClockWise(); point it (and the waterwheel) at water when there is some.

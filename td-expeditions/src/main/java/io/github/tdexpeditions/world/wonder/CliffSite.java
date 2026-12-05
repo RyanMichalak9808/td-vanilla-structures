@@ -25,7 +25,7 @@ final class CliffSite {
      */
     static Optional<Site> find(TerrainSampler terrain, int x, int z, int minY, int maxY, Predicate<LocalTerrain> good) {
         int y0 = terrain.surfaceY(x, z);
-        if (y0 < minY - 40 || y0 > maxY + 150) {
+        if (y0 < minY - terrain.altitude().span(40) || y0 > maxY + terrain.altitude().span(150)) {
             return Optional.empty(); // quick reject: nowhere near the right elevation
         }
         // Quick reject: a cliff needs real relief nearby.

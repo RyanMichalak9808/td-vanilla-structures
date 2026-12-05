@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
+import io.github.tdmods.core.world.TdAltitude;
 
 /**
  * Dwarven Cliffside Mine Entrance, on a steep slope (>= 6 blocks of height difference across a 7x7 footprint) between
@@ -63,9 +64,9 @@ public record CliffMineEntranceFeature() implements ExpeditionFeature {
     }
 
     @Override
-    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin, TdAltitude altitude) {
         Optional<StructurePlacer3D> site = SiteSurvey.findSite(level, random, origin, 4, 16, center -> {
-            if (center.getY() < 70 || center.getY() > 160) {
+            if (center.getY() < altitude.y(70) || center.getY() > altitude.y(160)) {
                 return Optional.empty();
             }
             StructurePlacer3D placer = new StructurePlacer3D(level, random, center, SiteSurvey.downhill(level, center, 3));

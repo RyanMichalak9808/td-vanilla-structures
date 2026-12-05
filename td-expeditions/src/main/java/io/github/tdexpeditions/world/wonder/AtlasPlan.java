@@ -73,10 +73,10 @@ public record AtlasPlan(Header header, long noiseSalt, int pose) implements Stru
     // Planning
     // ------------------------------------------------------------------------------------------------
 
-    /** A level 75x75 basin or plateau with its surface at Y 62-95 and at most 5 blocks of relief. */
+    /** A level 75x75 basin or plateau with its surface at Y 62-95 (in a scale-2 world; see TdAltitude) and at most 5 blocks of relief. */
     public static Optional<AtlasPlan> plan(TerrainSampler terrain, int x, int z, long seed) {
         int center = terrain.surfaceY(x, z);
-        if (center < MIN_Y || center > MAX_Y) {
+        if (center < terrain.altitude().y(MIN_Y) || center > terrain.altitude().y(MAX_Y)) {
             return Optional.empty();
         }
         int min = center, max = center;

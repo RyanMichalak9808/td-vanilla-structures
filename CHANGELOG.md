@@ -5,6 +5,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-05: Expeditions 1.4.0 for Turbocharged Terrain Diffusion 3.9.0
+
+### Changed
+- **Built for TTD 3.9.0** (Fabric 26.3, Java 25). TTD stays optional; its hooks are found by reflection.
+- **Heights follow TTD's world scale.** All of Expeditions' height rules were written for scale 2 and are now
+  stretched above sea level like TTD's terrain, so wonders, megastructures and feature structures keep finding the
+  same kind of terrain at scales 1 to 6 (for example the Grand Mountain Archive's cliff band is Y 279-564 at scale 6).
+  Scale 2 worlds are unchanged.
+- **Wonder site searches screen candidates on TTD's coarse map** and only build real terrain for candidates that
+  could fit (at most 1,500 per wonder), instead of an AI tile build for every probe out to 25,000+ blocks.
+- **Wonder searches start after TTD has bound the world** (a later phase of the world-load event), so they never
+  sample terrain with a stale seed or scale.
+- **Megastructures and wonders keep 8 chunks clear of TTD's Overboost mega-structures.**
+
+### Added (TD Core 1.4.0)
+- `TerrainDiffusionCompat` (TTD far-lookup scope and world scale), `TdAltitude` (scale-2 heights to world heights),
+  `TerrainSampler.coarse` and `altitude()`, `SpiralSearch.SiteRule.screen`, `NearbyStructureSets`.
+
+### Notes
+- Vast Structures is unchanged; it is 1.0.7 only because it now nests TD Core 1.4.0.
+- Jars: `releases/1.4.0/terrain-diffusion-mods-1.4.0+26.3.jar` (Expeditions 1.4.0 + Vast Structures 1.0.7), separate
+  jars in `releases/1.4.0/separate-mods/`. The 1.21.11 port is unchanged.
+
 ## 2026-12-03: Vast Structures 1.0.6
 
 ### Changed

@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.Optional;
+import io.github.tdmods.core.world.TdAltitude;
 
 /**
  * Highland Cairn &amp; Traveler's Bunker on rolling plains, meadows, windswept hills and mountain saddles (Y 85..140).
@@ -55,9 +56,9 @@ public record HighlandCairnFeature() implements ExpeditionFeature {
     }
 
     @Override
-    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin, TdAltitude altitude) {
         Optional<StructurePlacer3D> site = SiteSurvey.findSite(level, random, origin, 6, 10, center -> {
-            if (center.getY() < 85 || center.getY() > 140) {
+            if (center.getY() < altitude.y(85) || center.getY() > altitude.y(140)) {
                 return Optional.empty();
             }
             StructurePlacer3D placer = new StructurePlacer3D(level, random, center,

@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.HashSet;
 import java.util.Optional;
+import io.github.tdmods.core.world.TdAltitude;
 import java.util.Set;
 
 /**
@@ -60,7 +61,7 @@ public record LeviathanRibcageFeature() implements ExpeditionFeature {
     }
 
     @Override
-    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin, TdAltitude altitude) {
         Optional<StructurePlacer3D> site = SiteSurvey.findSite(level, random, origin, 5, 12, center -> {
             StructurePlacer3D placer = new StructurePlacer3D(level, random, center,
                     Direction.Plane.HORIZONTAL.getRandomDirection(random));

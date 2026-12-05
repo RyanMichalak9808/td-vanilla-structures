@@ -3,6 +3,8 @@ package io.github.tdexpeditions.world.mega;
 import com.mojang.serialization.MapCodec;
 import io.github.tdexpeditions.Megastructure;
 import io.github.tdexpeditions.config.ExpeditionsConfig;
+import io.github.tdexpeditions.world.TtdStructures;
+import io.github.tdmods.core.structure.NearbyStructureSets;
 import io.github.tdmods.core.structure.PlannedStructure;
 import io.github.tdmods.core.structure.StructurePlan;
 import io.github.tdmods.core.structure.TerrainSampler;
@@ -56,6 +58,10 @@ public final class ExpeditionMegaStructure extends PlannedStructure {
         }
         int centerX = (context.chunkPos().x() << 4) + 8;
         int centerZ = (context.chunkPos().z() << 4) + 8;
+        if (NearbyStructureSets.nearPotentialStart(context.registryAccess(), context.seed(), TtdStructures.KEEP_CLEAR_OF,
+                centerX, centerZ, TtdStructures.KEEP_CLEAR_CHUNKS)) {
+            return Optional.empty(); // one of Turbocharged Terrain Diffusion's own mega-structures may stand here
+        }
         long seed = context.random().nextLong();
         return planFor(kind, terrain, centerX, centerZ, seed);
     }

@@ -1,5 +1,7 @@
 package io.github.tdmods.core.structure;
 
+import io.github.tdmods.core.world.TdAltitude;
+import io.github.tdmods.core.world.TerrainDiffusionCompat;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -29,6 +31,11 @@ public interface TerrainSampler {
         return surfaceY(x, z);
     }
 
+    /** How this world's heights relate to the scale-2 heights structure rules are written for. */
+    default TdAltitude altitude() {
+        return TdAltitude.AS_WRITTEN;
+    }
+
     /** Samples the chunk generator's noise for a structure being planned. Results are cached per column. */
     static TerrainSampler of(Structure.GenerationContext context) {
         return of(context.chunkGenerator(), context.randomState(), context.heightAccessor());
@@ -36,15 +43,48 @@ public interface TerrainSampler {
 
     /** Samples a chunk generator directly (e.g. to search the world for a one-per-world structure site). */
     static TerrainSampler of(ChunkGenerator generator, RandomState randomState, LevelHeightAccessor heightAccessor) {
+        return sample(generator, randomState, heightAccessor, false);
+    }
+
+    /**
+     * A cheap, approximate sampler for screening candidates over long distances. With Turbocharged Terrain Diffusion
+     * installed, terrain nobody has generated is read from its coarse map (smooth: no cliffs or small valleys) instead
+     * of being generated; without it this is the same as {@link #of(ChunkGenerator, RandomState, LevelHeightAccessor)}.
+     * Never plan or place anything from its answers: confirm with an exact sampler first.
+     */
+    static TerrainSampler coarse(ChunkGenerator generator, RandomState randomState, LevelHeightAccessor heightAccessor) {
+        return sample(generator, randomState, heightAccessor, TerrainDiffusionCompat.hasFarLookup());
+    }
+
+    private static TerrainSampler sample(ChunkGenerator generator, RandomState randomState, LevelHeightAccessor heightAccessor,
+                                         boolean farLookup) {
         Map<Long, int[]> cache = new ConcurrentHashMap<>();
         return new TerrainSampler() {
+            private volatile TdAltitude altitude;
+
             private int[] column(int x, int z) {
                 if (cache.size() > CACHE_LIMIT) {
                     cache.clear(); // long site searches sample far more columns than are ever revisited
                 }
-                return cache.computeIfAbsent(((long) x << 32) ^ (z & 0xffffffffL), key -> new int[]{
+                return cache.computeIfAbsent(((long) x << 32) ^ (z & 0xffffffffL), key -> farLookup
+                        ? TerrainDiffusionCompat.farLookup(() -> heights(x, z))
+                        : heights(x, z));
+            }
+
+            private int[] heights(int x, int z) {
+                return new int[]{
                         generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState),
-                        generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heightAccessor, randomState)});
+                        generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heightAccessor, randomState)};
+            }
+
+            @Override
+            public TdAltitude altitude() {
+                TdAltitude a = altitude;
+                if (a == null) {
+                    // Resolved on first use: the world scale is only known once the world has loaded.
+                    altitude = a = TdAltitude.of(generator, heightAccessor);
+                }
+                return a;
             }
 
             @Override

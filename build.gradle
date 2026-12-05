@@ -118,19 +118,14 @@ project(':td-expeditions') {
     }
 }
 
-tasks.register('collectReleases', Sync) {
-    // releases/: the all-in-one jar at the top, the separate mod jars under separate-mods/26.3/ (td-core is nested in
-    // all of them, so it is not listed). The mc1.21.11/ build and older releases are left alone.
+tasks.register('collectReleases', Copy) {
+    // releases/<bundle version>/: the all-in-one jar, plus the separate Expeditions and Vast Structures jars under
+    // separate-mods/ (td-core is nested in all of them, so it is not listed). Older releases are left alone.
     def mods = [':td-vast-structures', ':td-expeditions']
     dependsOn((mods + [':td-bundle']).collect { "${it}:jar" })
-    into rootProject.file('releases')
+    into rootProject.file("releases/${project.property('td_bundle_version')}")
     from(project(':td-bundle').tasks.named('jar'))
-    into('separate-mods/26.3') {
+    into('separate-mods') {
         from(mods.collect { project(it).tasks.named('jar') })
-    }
-    preserve {
-        include '**'
-        exclude '*+26.3.jar'
-        exclude 'separate-mods/26.3/**'
     }
 }

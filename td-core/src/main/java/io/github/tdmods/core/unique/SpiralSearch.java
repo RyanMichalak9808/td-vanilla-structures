@@ -28,10 +28,26 @@ public final class SpiralSearch {
     private SpiralSearch() {
     }
 
+    /**
+     * Most candidates that may be checked against exact terrain in one search after passing the coarse screen. Each
+     * exact check can make Terrain Diffusion generate a few terrain tiles, so a world with no suitable site at all
+     * stops costing inference time here.
+     */
+    public static final int MAX_EXACT_CHECKS = 1_500;
+
     /** A site rule: given a candidate column, either accept it (returning the exact site) or reject it. */
     @FunctionalInterface
     public interface SiteRule {
         Optional<BlockPos> test(TerrainSampler terrain, int x, int z);
+
+        /**
+         * Cheap pre-test on approximate terrain ({@link TerrainSampler#coarse}): false only if the candidate clearly
+         * cannot pass {@link #test}. Coarse terrain is smooth, so screens must only test broad things such as
+         * elevation or open water, never local relief. The default lets every candidate through.
+         */
+        default boolean screen(TerrainSampler coarse, int x, int z) {
+            return true;
+        }
     }
 
     /** The seeded start of one structure's spiral. */
@@ -72,6 +88,17 @@ public final class SpiralSearch {
      */
     public static Optional<BlockPos> search(long worldSeed, String id, int minDistance, TerrainSampler terrain, SiteRule rule,
                                             java.util.function.DoubleConsumer progress) {
+        return search(worldSeed, id, minDistance, null, terrain, rule, progress);
+    }
+
+    /**
+     * As above, but each candidate first has to pass {@link SiteRule#screen} on {@code coarse} terrain (if given)
+     * before {@link SiteRule#test} runs on the exact {@code terrain}. Used in Terrain Diffusion worlds, where every
+     * exact probe of far, ungenerated terrain costs an AI tile build.
+     */
+    public static Optional<BlockPos> search(long worldSeed, String id, int minDistance, TerrainSampler coarse,
+                                            TerrainSampler terrain, SiteRule rule, java.util.function.DoubleConsumer progress) {
+        int exactChecks = 0;
         Start start = start(worldSeed, id, minDistance);
         int maxRadius = maxRadius(start);
         double b = PITCH / (Math.PI * 2);
@@ -81,9 +108,14 @@ public final class SpiralSearch {
             int x = (int) Math.round(Math.cos(theta) * r);
             int z = (int) Math.round(Math.sin(theta) * r);
             progress.accept(r);
-            Optional<BlockPos> site = rule.test(terrain, x, z);
-            if (site.isPresent()) {
-                return site;
+            if (coarse == null || rule.screen(coarse, x, z)) {
+                if (coarse != null && ++exactChecks > MAX_EXACT_CHECKS) {
+                    return Optional.empty();
+                }
+                Optional<BlockPos> site = rule.test(terrain, x, z);
+                if (site.isPresent()) {
+                    return site;
+                }
             }
             // Advance by roughly ARC_STEP blocks of arc; r grows by b·dθ > 0 every step.
             double dTheta = ARC_STEP / Math.max(r, ARC_STEP);

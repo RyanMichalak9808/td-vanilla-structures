@@ -59,7 +59,7 @@ public record CalderaColosseumPlan(Header header) implements StructurePlan {
         for (int[] offset : new int[][]{{0, 0}, {16, 0}, {-16, 0}, {0, 16}, {0, -16}}) {
             int cx = centerX + offset[0], cz = centerZ + offset[1];
             int cy = terrain.surfaceY(cx, cz);
-            if (cy < MIN_Y || terrain.isLiquid(cx, cz)) {
+            if (cy < terrain.altitude().y(MIN_Y) || terrain.isLiquid(cx, cz)) {
                 continue;
             }
             int min = cy, max = cy;

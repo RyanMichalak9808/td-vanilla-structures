@@ -1,6 +1,10 @@
 package io.github.tdmods.core.unique;
 
+import io.github.tdmods.core.structure.NearbyStructureSets;
 import io.github.tdmods.core.structure.TerrainSampler;
+import io.github.tdmods.core.world.TerrainDiffusionCompat;
+import io.github.tdmods.core.world.TerrainDiffusionDetector;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.core.BlockPos;
@@ -15,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -44,8 +49,23 @@ public final class UniqueStructures {
      * @param rule        the terrain test each spiral candidate must pass
      */
     public record Definition(Identifier id, Predicate<ServerLevel> active, IntSupplier minDistance,
-                             SpiralSearch.SiteRule rule) {
+                             SpiralSearch.SiteRule rule, List<Identifier> keepClearOf) {
+        public Definition(Identifier id, Predicate<ServerLevel> active, IntSupplier minDistance, SpiralSearch.SiteRule rule) {
+            this(id, active, minDistance, rule, List.of());
+        }
     }
+
+    /**
+     * Sites are kept at least this many chunks from any potential start of a {@link Definition#keepClearOf} structure
+     * set (for example Turbocharged Terrain Diffusion's Overboost mega-structures).
+     */
+    public static final int KEEP_CLEAR_CHUNKS = 8;
+
+    /**
+     * Listeners run in this phase, after the default one, so the terrain mod has bound the loaded world (its seed and
+     * world scale) before a site search samples any terrain.
+     */
+    private static final Identifier AFTER_TERRAIN = Identifier.fromNamespaceAndPath("td_core", "after_terrain");
 
     /** One world's resolution state, keyed by the Overworld's {@link RandomState} (shared by its structure state). */
     private record WorldState(UniqueWonderRegistry registry, Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites,
@@ -70,7 +90,8 @@ public final class UniqueStructures {
         DEFINITIONS.put(definition.id(), definition);
         if (!hooked) {
             hooked = true;
-            ServerLevelEvents.LOAD.register((server, level) -> {
+            ServerLevelEvents.LOAD.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_TERRAIN);
+            ServerLevelEvents.LOAD.register(AFTER_TERRAIN, (server, level) -> {
                 if (level.dimension() == Level.OVERWORLD) {
                     load(level);
                 }
@@ -86,7 +107,13 @@ public final class UniqueStructures {
     private static synchronized void load(ServerLevel level) {
         RandomState randomState = level.getChunkSource().randomState();
         UniqueWonderRegistry registry = level.getServer().getDataStorage().computeIfAbsent(UniqueWonderRegistry.TYPE);
-        TerrainSampler terrain = TerrainSampler.of(level.getChunkSource().getGenerator(), randomState, level);
+        var generator = level.getChunkSource().getGenerator();
+        TerrainSampler terrain = TerrainSampler.of(generator, randomState, level);
+        // Turbocharged Terrain Diffusion: screen the thousands of far candidates on its coarse map, and only build real
+        // terrain for the few that could fit. Without it every candidate is tested on the exact terrain, as before.
+        TerrainSampler coarse = TerrainDiffusionCompat.hasFarLookup() && TerrainDiffusionDetector.isTerrainDiffusion(generator)
+                ? TerrainSampler.coarse(generator, randomState, level) : null;
+        var registryAccess = level.registryAccess();
         long seed = level.getSeed();
         Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites = new LinkedHashMap<>();
         Map<Identifier, Integer> minDistances = new LinkedHashMap<>();
@@ -115,7 +142,8 @@ public final class UniqueStructures {
             minDistances.put(def.id(), minDistance);
             sites.put(def.id(), CompletableFuture.supplyAsync(() -> {
                 long started = System.nanoTime();
-                Optional<BlockPos> site = SpiralSearch.search(seed, def.id().getPath(), minDistance, terrain, def.rule(),
+                SpiralSearch.SiteRule rule = keepClear(def, registryAccess, seed);
+                Optional<BlockPos> site = SpiralSearch.search(seed, def.id().getPath(), minDistance, coarse, terrain, rule,
                         r -> frontier.put(def.id(), r));
                 registry.resolve(key, site);
                 LOGGER.info("{} site resolved in {} ms: {}", key, (System.nanoTime() - started) / 1_000_000,
@@ -127,6 +155,29 @@ public final class UniqueStructures {
             }));
         }
         WORLDS.put(randomState, new WorldState(registry, sites, minDistances, frontier));
+    }
+
+    /** The definition's rule, also rejecting sites next to a potential start of any {@code keepClearOf} set. */
+    private static SpiralSearch.SiteRule keepClear(Definition def, net.minecraft.core.RegistryAccess access, long seed) {
+        SpiralSearch.SiteRule rule = def.rule();
+        if (def.keepClearOf().isEmpty()) {
+            return rule;
+        }
+        return new SpiralSearch.SiteRule() {
+            @Override
+            public Optional<BlockPos> test(TerrainSampler terrain, int x, int z) {
+                if (NearbyStructureSets.nearPotentialStart(access, seed, def.keepClearOf(), x, z, KEEP_CLEAR_CHUNKS)) {
+                    return Optional.empty();
+                }
+                return rule.test(terrain, x, z).filter(site -> !NearbyStructureSets.nearPotentialStart(access, seed,
+                        def.keepClearOf(), site.getX(), site.getZ(), KEEP_CLEAR_CHUNKS));
+            }
+
+            @Override
+            public boolean screen(TerrainSampler coarse, int x, int z) {
+                return rule.screen(coarse, x, z);
+            }
+        };
     }
 
     private static synchronized void shutdown() {

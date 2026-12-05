@@ -6,7 +6,10 @@ import io.github.tdexpeditions.config.ExpeditionsConfig;
 import io.github.tdmods.core.structure.StructurePlan;
 import io.github.tdmods.core.structure.StructurePlans;
 import io.github.tdmods.core.structure.TerrainSampler;
+import io.github.tdmods.core.unique.SpiralSearch;
 import io.github.tdmods.core.unique.UniqueStructures;
+import io.github.tdmods.core.world.TdAltitude;
+import io.github.tdexpeditions.world.TtdStructures;
 import io.github.tdmods.core.world.TerrainDiffusionDetector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -42,6 +45,22 @@ public final class WonderPlans {
         return planAt(wonder, terrain, x, z, 0L).map(StructurePlan::origin);
     }
 
+    /**
+     * Coarse pre-test for the spiral search in Terrain Diffusion worlds: can the candidate's broad terrain (its
+     * elevation, or open sea) possibly hold the wonder? The coarse map is smooth, so the elevation bands are wider than
+     * the exact rules on purpose; anything that passes is then planned on the exact terrain.
+     */
+    public static boolean screen(Wonder wonder, TerrainSampler coarse, int x, int z) {
+        TdAltitude a = coarse.altitude();
+        int y = coarse.surfaceY(x, z);
+        return switch (wonder) {
+            case ISLE_OF_BERK -> coarse.isLiquid(x, z) && y - coarse.floorY(x, z) >= BerkPlan.MIN_DEPTH / 2;
+            case ATLAS_MONOLITH -> y >= a.y(AtlasPlan.MIN_Y) - 8 && y <= a.y(AtlasPlan.MAX_Y) + a.span(40);
+            case GRAND_MOUNTAIN_ARCHIVE -> y >= a.y(ArchivePlan.MIN_Y) - a.span(40) && y <= a.y(ArchivePlan.MAX_Y) + a.span(250);
+            case DWARVEN_KINGDOM -> y >= a.y(DwarvenPlan.MIN_Y) - a.span(40) && y <= a.y(DwarvenPlan.MAX_Y) + a.span(250);
+        };
+    }
+
     public static void register() {
         for (Wonder wonder : Wonder.values()) {
             MapCodec<WonderStructure> codec = WonderStructure.codec(wonder);
@@ -55,7 +74,18 @@ public final class WonderPlans {
                                 || TerrainDiffusionDetector.isTerrainDiffusion(level.getChunkSource().getGenerator()));
                     },
                     () -> ExpeditionsConfig.get().minWonderDistance(),
-                    (terrain, x, z) -> siteRule(wonder, terrain, x, z)));
+                    new SpiralSearch.SiteRule() {
+                        @Override
+                        public Optional<BlockPos> test(TerrainSampler terrain, int x, int z) {
+                            return siteRule(wonder, terrain, x, z);
+                        }
+
+                        @Override
+                        public boolean screen(TerrainSampler coarse, int x, int z) {
+                            return WonderPlans.screen(wonder, coarse, x, z);
+                        }
+                    },
+                    TtdStructures.KEEP_CLEAR_OF));
         }
         StructurePlans.register(BerkPlan.TYPE, BerkPlan::load);
         StructurePlans.register(AtlasPlan.TYPE, AtlasPlan::load);

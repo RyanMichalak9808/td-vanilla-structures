@@ -65,7 +65,7 @@ public record ArchivePlan(Header header) implements StructurePlan {
     // ------------------------------------------------------------------------------------------------
 
     public static Optional<ArchivePlan> plan(TerrainSampler terrain, int x, int z, long seed) {
-        return CliffSite.find(terrain, x, z, MIN_Y, MAX_Y, ArchivePlan::isGoodSite)
+        return CliffSite.find(terrain, x, z, terrain.altitude().y(MIN_Y), terrain.altitude().y(MAX_Y), ArchivePlan::isGoodSite)
                 .map(site -> new ArchivePlan(new Header(site.origin(), site.facing(), seed)));
     }
 

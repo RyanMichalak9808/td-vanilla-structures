@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.Optional;
+import io.github.tdmods.core.world.TdAltitude;
 
 /**
  * Sky-Watcher Observatory: a stone-brick tower on a high peak or ridge (surface Y >= 125).
@@ -68,9 +69,9 @@ public record SkyWatcherObservatoryFeature() implements ExpeditionFeature {
     }
 
     @Override
-    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin, TdAltitude altitude) {
         Optional<StructurePlacer3D> site = SiteSurvey.findSite(level, random, origin, 6, 12, center -> {
-            if (center.getY() < MIN_Y) {
+            if (center.getY() < altitude.y(MIN_Y)) {
                 return Optional.empty();
             }
             StructurePlacer3D placer = new StructurePlacer3D(level, random, center,

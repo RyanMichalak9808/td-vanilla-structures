@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
+import io.github.tdmods.core.world.TdAltitude;
 
 /**
  * Canyon Ambush Barricade on a valley floor or mountain pass (slope <= 3, Y 62..115). Local {@code +z} faces the
@@ -66,9 +67,9 @@ public record CanyonBarricadeFeature() implements ExpeditionFeature {
     }
 
     @Override
-    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    public boolean generate(WorldGenLevel level, RandomSource random, BlockPos origin, TdAltitude altitude) {
         Optional<StructurePlacer3D> site = SiteSurvey.findSite(level, random, origin, 6, 12, center -> {
-            if (center.getY() < 62 || center.getY() > 115) {
+            if (center.getY() < altitude.y(62) || center.getY() > altitude.y(115)) {
                 return Optional.empty();
             }
             StructurePlacer3D placer = new StructurePlacer3D(level, random, center,
