@@ -114,6 +114,10 @@ public final class UniqueStructures {
         TerrainSampler coarse = TerrainDiffusionCompat.hasFarLookup() && TerrainDiffusionDetector.isTerrainDiffusion(generator)
                 ? TerrainSampler.coarse(generator, randomState, level) : null;
         var registryAccess = level.registryAccess();
+        // No distance cap beyond the minimum: the search may go as far as the world border reaches from (0, 0).
+        var border = level.getWorldBorder();
+        int maxRadius = (int) Math.min(SpiralSearch.WORLD_LIMIT, Math.hypot(Math.abs(border.getCenterX()) + border.getSize() / 2,
+                Math.abs(border.getCenterZ()) + border.getSize() / 2));
         long seed = level.getSeed();
         Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites = new LinkedHashMap<>();
         Map<Identifier, Integer> minDistances = new LinkedHashMap<>();
@@ -144,13 +148,18 @@ public final class UniqueStructures {
                 long started = System.nanoTime();
                 SpiralSearch.SiteRule rule = keepClear(def, registryAccess, seed);
                 Optional<BlockPos> site = SpiralSearch.search(seed, def.id().getPath(), minDistance, coarse, terrain, rule,
-                        r -> frontier.put(def.id(), r));
+                        r -> frontier.put(def.id(), r), maxRadius);
                 registry.resolve(key, site);
                 LOGGER.info("{} site resolved in {} ms: {}", key, (System.nanoTime() - started) / 1_000_000,
-                        site.map(BlockPos::toShortString).orElse("no valid site within the search radius"));
+                        site.map(BlockPos::toShortString).orElse("no valid site inside the world border"));
                 return site;
             }, executor).exceptionally(e -> {
-                LOGGER.error("{} site search failed; the structure will not generate this session", key, e);
+                if (e instanceof java.util.concurrent.CancellationException
+                        || e.getCause() instanceof java.util.concurrent.CancellationException) {
+                    LOGGER.info("{} site search stopped with the server; it resumes on the next start", key);
+                } else {
+                    LOGGER.error("{} site search failed; the structure will not generate this session", key, e);
+                }
                 return Optional.empty();
             }));
         }

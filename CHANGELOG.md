@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-05: Expeditions 1.4.1
+
+### Changed
+- **No distance cap on the One-Per-World Wonders.** The site search used to give up past about 25,000 blocks
+  (`minimum + 12,000`, at least 25,000); now the only distance rule is `minWonderDistanceFromOrigin` (4,500 blocks by
+  default) and the search keeps going out to the world border. The 1,500 exact-check cap added in 1.4.0 is gone too.
+  Clue books and their four fragments are unchanged.
+- A search cut short by a server stop is no longer saved as "no site"; it runs again on the next start.
+- Jars: `releases/1.4.1/terrain-diffusion-mods-1.4.1+26.3.jar` (Expeditions 1.4.1, TD Core 1.4.1, Vast Structures
+  1.0.8, which only nests the new TD Core), separate jars in `releases/1.4.1/separate-mods/`.
+
 ## 2026-12-05: Expeditions 1.4.0 for Turbocharged Terrain Diffusion 3.9.0
 
 ### Changed
@@ -14,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   same kind of terrain at scales 1 to 6 (for example the Grand Mountain Archive's cliff band is Y 279-564 at scale 6).
   Scale 2 worlds are unchanged.
 - **Wonder site searches screen candidates on TTD's coarse map** and only build real terrain for candidates that
-  could fit (at most 1,500 per wonder), instead of an AI tile build for every probe out to 25,000+ blocks.
+  could fit, instead of an AI tile build for every probe out to 25,000+ blocks.
 - **Wonder searches start after TTD has bound the world** (a later phase of the world-load event), so they never
   sample terrain with a stale seed or scale.
 - **Megastructures and wonders keep 8 chunks clear of TTD's Overboost mega-structures.**

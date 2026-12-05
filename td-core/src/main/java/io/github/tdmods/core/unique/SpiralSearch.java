@@ -22,18 +22,14 @@ public final class SpiralSearch {
     public static final int ARC_STEP = 192;
     /** Extra spread added to the minimum distance for the starting radius, so wonders do not share one ring. */
     public static final int START_SPREAD = 1500;
-    /** Searches always reach at least this far from (0, 0). */
-    public static final int MIN_SEARCH_RADIUS = 25_000;
+    /**
+     * No distance cap: a search only stops at Minecraft's largest possible world border (or the caller's own limit,
+     * see {@link UniqueStructures}), so a wonder can be anywhere beyond its minimum distance.
+     */
+    public static final int WORLD_LIMIT = 29_999_984;
 
     private SpiralSearch() {
     }
-
-    /**
-     * Most candidates that may be checked against exact terrain in one search after passing the coarse screen. Each
-     * exact check can make Terrain Diffusion generate a few terrain tiles, so a world with no suitable site at all
-     * stops costing inference time here.
-     */
-    public static final int MAX_EXACT_CHECKS = 1_500;
 
     /** A site rule: given a candidate column, either accept it (returning the exact site) or reject it. */
     @FunctionalInterface
@@ -72,8 +68,9 @@ public final class SpiralSearch {
         return new Start(theta, radius);
     }
 
+    /** The default limit: none short of the largest world border. */
     public static int maxRadius(Start start) {
-        return (int) Math.max(MIN_SEARCH_RADIUS, start.radius() + 12_000);
+        return WORLD_LIMIT;
     }
 
     /** Runs the search. Pure and deterministic: the same seed, id, rule and terrain always give the same site. */
@@ -98,9 +95,18 @@ public final class SpiralSearch {
      */
     public static Optional<BlockPos> search(long worldSeed, String id, int minDistance, TerrainSampler coarse,
                                             TerrainSampler terrain, SiteRule rule, java.util.function.DoubleConsumer progress) {
-        int exactChecks = 0;
+        return search(worldSeed, id, minDistance, coarse, terrain, rule, progress, maxRadius(start(worldSeed, id, minDistance)));
+    }
+
+    /**
+     * As above, stopping once the spiral passes {@code maxRadius} blocks from (0, 0). Throws
+     * {@link java.util.concurrent.CancellationException} if the thread is interrupted (server shutdown), so an
+     * unfinished search is never recorded as "no site".
+     */
+    public static Optional<BlockPos> search(long worldSeed, String id, int minDistance, TerrainSampler coarse,
+                                            TerrainSampler terrain, SiteRule rule, java.util.function.DoubleConsumer progress,
+                                            int maxRadius) {
         Start start = start(worldSeed, id, minDistance);
-        int maxRadius = maxRadius(start);
         double b = PITCH / (Math.PI * 2);
         double theta = start.theta();
         double r = start.radius();
@@ -108,10 +114,10 @@ public final class SpiralSearch {
             int x = (int) Math.round(Math.cos(theta) * r);
             int z = (int) Math.round(Math.sin(theta) * r);
             progress.accept(r);
+            if (Thread.currentThread().isInterrupted()) {
+                throw new java.util.concurrent.CancellationException("site search for " + id + " interrupted");
+            }
             if (coarse == null || rule.screen(coarse, x, z)) {
-                if (coarse != null && ++exactChecks > MAX_EXACT_CHECKS) {
-                    return Optional.empty();
-                }
                 Optional<BlockPos> site = rule.test(terrain, x, z);
                 if (site.isPresent()) {
                     return site;

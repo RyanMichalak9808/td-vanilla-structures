@@ -121,7 +121,7 @@ class WonderTest {
             for (long seed : new long[]{0L, 42L, -7_123_456_789L}) {
                 SpiralSearch.Start start = SpiralSearch.start(seed, wonder.id(), 4500);
                 assertTrue(start.radius() >= 4500, wonder + " starts inside the minimum distance");
-                assertTrue(SpiralSearch.maxRadius(start) >= 25_000, wonder + " search stops short of 25,000");
+                assertEquals(SpiralSearch.WORLD_LIMIT, SpiralSearch.maxRadius(start), wonder + " search has a distance cap");
                 List<double[]> visited = new ArrayList<>();
                 SpiralSearch.search(seed, wonder.id(), 4500, sampler(WonderTest::plateau, Integer.MIN_VALUE), (t, x, z) -> {
                     visited.add(new double[]{x, z});
@@ -152,8 +152,10 @@ class WonderTest {
             assertTrue(Math.hypot(a.get().getX(), a.get().getZ()) >= 4500, wonder + " resolved inside 4,500 blocks: " + a.get());
             Optional<BlockPos> other = SpiralSearch.search(seed + 1, wonder.id(), 4500, everywhere, (t, x, z) -> WonderPlans.siteRule(wonder, t, x, z));
             assertNotEquals(a, other, wonder + " ignores the world seed");
-            assertFalse(SpiralSearch.search(seed, wonder.id(), 4500, sampler(WonderTest::hills, Integer.MIN_VALUE),
-                    (t, x, z) -> WonderPlans.siteRule(wonder, t, x, z)).isPresent(), wonder + " accepted rolling hills");
+            // Bounded here only so the test ends: real searches run to the world border.
+            assertFalse(SpiralSearch.search(seed, wonder.id(), 4500, null, sampler(WonderTest::hills, Integer.MIN_VALUE),
+                    (t, x, z) -> WonderPlans.siteRule(wonder, t, x, z), r -> {
+                    }, 25_000).isPresent(), wonder + " accepted rolling hills");
         }
     }
 

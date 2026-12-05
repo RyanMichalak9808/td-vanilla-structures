@@ -8,7 +8,7 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/1.4.0/terrain-diffusion-mods-1.4.0+26.3.jar`](releases/1.4.0/terrain-diffusion-mods-1.4.0+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **26.3** | [`releases/1.4.1/terrain-diffusion-mods-1.4.1+26.3.jar`](releases/1.4.1/terrain-diffusion-mods-1.4.1+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
 | **1.21.11** | [`releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
@@ -20,7 +20,7 @@ Each jar holds both mods and their shared library:
 
 The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
 
-**Want only one of the two mods?** [`releases/1.4.0/separate-mods/`](releases/1.4.0/separate-mods/) has each 26.3 mod
+**Want only one of the two mods?** [`releases/1.4.1/separate-mods/`](releases/1.4.1/separate-mods/) has each 26.3 mod
 as its own jar, and [`releases/separate-mods/1.21.11/`](releases/separate-mods/1.21.11/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
 same mod is installed twice.
 
@@ -183,7 +183,7 @@ foundations down to solid ground, air carved out of hillsides, and rotation to a
   single block.
 
 ### With Turbocharged Terrain Diffusion (TTD)
-Expeditions 1.4.0 is built for TTD 3.9.0 (Fabric 26.3, Java 25). TTD is optional at build time: every hook below is
+Expeditions 1.4.x is built for TTD 3.9.0 and newer (Fabric 26.3, Java 25). TTD is optional at build time: every hook below is
 looked up by reflection and skipped when it is missing.
 - **Heights follow the world scale.** TTD stretches everything above sea level by its world scale (1-6). Every height
   rule (cliff wonders, Atlas's coastal plain, the colosseum, the Titan's Stairway summit and the six feature
@@ -192,8 +192,7 @@ looked up by reflection and skipped when it is missing.
   Scale 2 worlds behave exactly as before.
 - **Wonder site searches use TTD's coarse map.** Finding a wonder's site probes thousands of far, ungenerated
   columns; in TTD each exact probe would build AI terrain tiles. The search now screens every candidate on the coarse
-  map first (elevation band, open sea) and only builds real terrain for the few that could fit, at most 1,500 per
-  wonder. The chosen site is always checked on the exact terrain.
+  map first (elevation band, open sea) and only builds real terrain for the few that could fit. The chosen site is always checked on the exact terrain.
 - **Searches wait for TTD.** The site search starts after TTD has bound the world's seed and scale, so it never reads
   terrain from the wrong seed.
 - **Clear of Overboost.** Megastructures and wonders keep 8 chunks away from any spot where TTD's own Overboost
@@ -365,7 +364,8 @@ Each wonder generates **at most once per world**. Its site is chosen from the wo
 1. A starting angle and a starting radius of at least `minWonderDistanceFromOrigin` (4,500 blocks; plus up to 1,500
    more) are derived from `worldSeed ^ wonderId.hashCode()`.
 2. A background search walks outward along an Archimedean spiral (its radius only ever grows) sampling the terrain
-   every ~190 blocks, out to at least 25,000 blocks, until a site meets the wonder's terrain rules.
+   every ~190 blocks until a site meets the wonder's terrain rules. There is no distance cap (since 1.4.1): the only
+   distance rule is the minimum, and the search may go as far as the world border.
 3. The site is saved in the world (`data/td_core/unique_wonders.dat`), so it never moves, even if you change the
    config or update the mod later. The search runs once per world.
 

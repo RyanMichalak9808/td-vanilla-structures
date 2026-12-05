@@ -108,7 +108,7 @@ class TtdCompatTest {
         TerrainSampler lowlandCoarse = atScale((x, z) -> 75, Integer.MIN_VALUE, 4, true, new AtomicInteger());
         TerrainSampler lowlandExact = atScale((x, z) -> 75, Integer.MIN_VALUE, 4, true, exact);
         assertFalse(SpiralSearch.search(seed, wonder.id(), 4500, lowlandCoarse, lowlandExact, rule, r -> {
-        }).isPresent());
+        }, 25_000).isPresent());
         assertEquals(0, exact.get(), "exact terrain was sampled for candidates the coarse map ruled out");
 
         // On the wonder's own terrain the screened search finds the same site as the plain one.
@@ -120,6 +120,16 @@ class TtdCompatTest {
         Optional<BlockPos> plain = SpiralSearch.search(seed, wonder.id(), 4500, cliffExact, rule);
         assertTrue(screened.isPresent());
         assertEquals(plain, screened);
+    }
+
+    @Test
+    void searchHasNoDistanceCapBeyondTheMinimum() {
+        // A site that only exists 60,000 blocks out (past the old 25,000-block cap) is still found.
+        TerrainSampler flat = atScale((x, z) -> 70, Integer.MIN_VALUE, 2, true, new AtomicInteger());
+        Optional<BlockPos> far = SpiralSearch.search(1L, "far_test", 4500, flat,
+                (t, x, z) -> Math.hypot(x, z) >= 60_000 ? Optional.of(new BlockPos(x, 70, z)) : Optional.empty());
+        assertTrue(far.isPresent());
+        assertTrue(Math.hypot(far.get().getX(), far.get().getZ()) >= 60_000);
     }
 
     @Test
