@@ -232,6 +232,34 @@ public final class UniqueStructures {
         return site != null && site.isDone() && !site.isCompletedExceptionally() ? site.join() : Optional.empty();
     }
 
+    /**
+     * Where a one-per-world structure's site search stands, for maps and other read-only tools.
+     *
+     * @param done           whether the search has finished (a saved site counts as finished)
+     * @param site           the site, when the search finished and found one
+     * @param searchedRadius how far from (0, 0) the search has looked so far (0 once finished from a save)
+     * @param generated      whether the structure's start has been created in the world
+     */
+    public record SiteStatus(boolean done, Optional<BlockPos> site, double searchedRadius, boolean generated) {
+    }
+
+    /**
+     * The structure's search state in the world using {@code randomState}, without waiting. Empty when the world is
+     * not loaded or the structure is not active (disabled, or not a Terrain Diffusion world) and has no saved site.
+     */
+    public static Optional<SiteStatus> status(RandomState randomState, Identifier id) {
+        WorldState world = WORLDS.get(randomState);
+        CompletableFuture<Optional<BlockPos>> site = world == null ? null : world.sites().get(id);
+        if (site == null) {
+            return Optional.empty();
+        }
+        boolean generated = world.registry().get(id.toString()).map(UniqueWonderRegistry.Entry::generated).orElse(false);
+        boolean done = site.isDone();
+        Optional<BlockPos> found = done && !site.isCompletedExceptionally() ? site.join() : Optional.empty();
+        double searched = Math.max(world.minDistances().getOrDefault(id, 0), world.frontier().getOrDefault(id, 0.0));
+        return Optional.of(new SiteStatus(done, found, searched, generated));
+    }
+
     public static Optional<ChunkPos> resolvedChunk(RandomState randomState, Identifier id) {
         return resolvedSite(randomState, id).map(ChunkPos::containing);
     }

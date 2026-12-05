@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-05: Expeditions 1.4.2
+
+### Added
+- **Wonder map for Turbocharged Terrain Diffusion 3.9.2+.** `io.github.tdexpeditions.api.WonderSitesApi` reports where
+  each One-Per-World Wonder is (or how far its search has got), whether it has been built, and every chunk it covers
+  (its planned footprint, worked out once in the background). TTD's operator command `/td-explore-bonus` reads it by
+  reflection and outlines those chunks on the `/td-explore` map. Read-only: nothing about the sites or the world changes.
+- TD Core 1.4.2: `UniqueStructures.status` (search state without waiting).
+
+### Notes
+- Vast Structures 1.0.9 only nests the new TD Core. The all-in-one jar is now named
+  `Vast Structures + Expeditions-1.4.2+26.3.jar` in `releases/1.4.2/`; separate jars in `releases/1.4.2/separate-mods/`.
+
 ## 2026-12-05: Expeditions 1.4.1
 
 ### Changed
