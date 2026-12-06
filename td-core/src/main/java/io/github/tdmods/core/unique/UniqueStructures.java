@@ -33,9 +33,11 @@ import java.util.function.Predicate;
  *
  * <p>When the Overworld loads, each registered structure that is active in that world gets its site: read from
  * {@link UniqueWonderRegistry} if this world already resolved it, otherwise found by {@link SpiralSearch} on a
- * dedicated background thread (sampling the chunk generator's noise heights) and then saved. Chunk generation and
- * {@code /locate} wait for that result the same way vanilla waits for stronghold rings, but chunks closer than the
- * minimum distance never wait.
+ * dedicated background thread (sampling the chunk generator's noise heights) and then saved. The search runs at low
+ * priority in Turbocharged Terrain Diffusion's inference queue, behind every tile a real chunk needs, so it never holds
+ * up world loading. A chunk being generated only waits for the search to pass that chunk's own distance from (0, 0),
+ * never for the whole search: the spiral's radius only grows, so once it is past a chunk the site cannot be there.
+ * Chunks inside the spiral's starting radius never wait at all.
  */
 public final class UniqueStructures {
     private static final Logger LOGGER = LoggerFactory.getLogger("td_core");
@@ -123,7 +125,9 @@ public final class UniqueStructures {
         Map<Identifier, Integer> minDistances = new LinkedHashMap<>();
         Map<Identifier, Double> frontier = new java.util.concurrent.ConcurrentHashMap<>();
         if (executor == null) {
-            executor = Executors.newFixedThreadPool(2, r -> {
+            // One thread per structure: a chunk waiting for one search to pass it must not also wait for the others.
+            // The threads mostly sleep on TTD's low-priority queue, so this costs no extra GPU time.
+            executor = Executors.newFixedThreadPool(Math.max(1, DEFINITIONS.size()), r -> {
                 Thread t = new Thread(r, "TD Core wonder site search");
                 t.setDaemon(true);
                 return t;
@@ -143,12 +147,14 @@ public final class UniqueStructures {
                 continue;
             }
             int minDistance = Math.max(0, def.minDistance().getAsInt());
-            minDistances.put(def.id(), minDistance);
+            // Nothing nearer than the spiral's seeded starting radius is ever tested, so chunks inside it never wait.
+            minDistances.put(def.id(), (int) SpiralSearch.start(seed, def.id().getPath(), minDistance).radius());
             sites.put(def.id(), CompletableFuture.supplyAsync(() -> {
                 long started = System.nanoTime();
                 SpiralSearch.SiteRule rule = keepClear(def, registryAccess, seed);
-                Optional<BlockPos> site = SpiralSearch.search(seed, def.id().getPath(), minDistance, coarse, terrain, rule,
-                        r -> frontier.put(def.id(), r), maxRadius);
+                // Low priority: every tile this search needs waits behind the tiles real chunks need.
+                Optional<BlockPos> site = TerrainDiffusionCompat.lowPriority(() -> SpiralSearch.search(seed, def.id().getPath(),
+                        minDistance, coarse, terrain, rule, r -> frontier.put(def.id(), r), maxRadius));
                 registry.resolve(key, site);
                 LOGGER.info("{} site resolved in {} ms: {}", key, (System.nanoTime() - started) / 1_000_000,
                         site.map(BlockPos::toShortString).orElse("no valid site inside the world border"));
@@ -197,6 +203,9 @@ public final class UniqueStructures {
         }
     }
 
+    /** How often a chunk waiting for a search to pass it checks the search's progress. */
+    private static final long WAIT_POLL_NANOS = java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(20);
+
     /** Cheap pre-check that never waits: false if the structure cannot start in this chunk. */
     static boolean couldBeAt(RandomState randomState, Identifier id, int chunkX, int chunkZ) {
         WorldState world = WORLDS.get(randomState);
@@ -204,15 +213,42 @@ public final class UniqueStructures {
             return false;
         }
         CompletableFuture<Optional<BlockPos>> site = world.sites().get(id);
-        if (site.isDone()) {
-            return true;
+        return site.isDone() || !passed(world, id, chunkX, chunkZ);
+    }
+
+    /**
+     * Whether the structure starts in this chunk. Waits, if the search is still running, only until the search has
+     * either finished or moved past this chunk (its radius plus the rule's reach); in the second case the site cannot
+     * be here, whatever the search finds later. Deterministic: the answer is the same as waiting for the whole search.
+     */
+    static boolean startsAt(RandomState randomState, Identifier id, int chunkX, int chunkZ) {
+        WorldState world = WORLDS.get(randomState);
+        CompletableFuture<Optional<BlockPos>> site = world == null ? null : world.sites().get(id);
+        if (site == null) {
+            return false;
         }
-        // Still searching: only chunks beyond the search's frontier (less the rule's reach) could hold the site, so
-        // nearer chunks never wait for it. The frontier only grows, so this answer never changes later.
+        while (!site.isDone()) {
+            if (passed(world, id, chunkX, chunkZ)) {
+                return false;
+            }
+            java.util.concurrent.locks.LockSupport.parkNanos(WAIT_POLL_NANOS);
+            if (Thread.currentThread().isInterrupted()) {
+                return false;
+            }
+        }
+        return site.join().map(ChunkPos::containing).map(c -> c.x() == chunkX && c.z() == chunkZ).orElse(false);
+    }
+
+    /**
+     * True if every spiral candidate that could put the site in this chunk has already been tested and failed: the
+     * chunk is closer than the search's frontier (or the spiral's starting radius) less the rule's reach. The
+     * frontier only grows, so a true answer never changes later.
+     */
+    private static boolean passed(WorldState world, Identifier id, int chunkX, int chunkZ) {
         double searched = Math.max(world.minDistances().getOrDefault(id, 0), world.frontier().getOrDefault(id, 0.0));
-        double safe = Math.max(0, searched - RULE_REACH);
         double distance = Math.hypot(chunkX * 16.0 + 8, chunkZ * 16.0 + 8);
-        return distance >= safe;
+        // A chunk spans up to ~11.3 blocks from its centre; the reach already includes a chunk of slack.
+        return distance < searched - RULE_REACH;
     }
 
     /** The resolved site, waiting for the search if it is still running. Empty outside the Overworld. */

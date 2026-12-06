@@ -29,9 +29,10 @@ public final class TerrainDiffusionCompat {
     private static final MethodHandle BEGIN_FAR_LOOKUP;
     private static final MethodHandle END_FAR_LOOKUP;
     private static final MethodHandle CURRENT_SCALE;
+    private static final MethodHandle LOW_PRIORITY;
 
     static {
-        MethodHandle begin = null, end = null, scale = null;
+        MethodHandle begin = null, end = null, scale = null, low = null;
         if (FabricLoader.getInstance().isModLoaded(MOD_ID)) {
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             try {
@@ -44,6 +45,13 @@ public final class TerrainDiffusionCompat {
                 begin = end = null;
             }
             try {
+                Class<?> provider = Class.forName("com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider", false,
+                        TerrainDiffusionCompat.class.getClassLoader());
+                low = lookup.findStatic(provider, "lowPriority", MethodType.methodType(Object.class, Supplier.class));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                LOGGER.warn("Terrain Diffusion has no low-priority queue; wonder site searches will compete with chunk generation", e);
+            }
+            try {
                 Class<?> manager = Class.forName("com.github.xandergos.terraindiffusionmc.world.WorldScaleManager", false,
                         TerrainDiffusionCompat.class.getClassLoader());
                 scale = lookup.findStatic(manager, "getCurrentScale", MethodType.methodType(int.class));
@@ -54,6 +62,26 @@ public final class TerrainDiffusionCompat {
         BEGIN_FAR_LOOKUP = begin;
         END_FAR_LOOKUP = end;
         CURRENT_SCALE = scale;
+        LOW_PRIORITY = low;
+    }
+
+    /**
+     * Runs {@code work} on this thread with every terrain tile it asks TTD for queued behind all normal requests (real
+     * chunks, the player's surroundings), the way TTD's Distant Horizons LODs are. Background searches use this so they
+     * never hold up world loading. Without TTD it just runs {@code work}.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T lowPriority(Supplier<T> work) {
+        if (LOW_PRIORITY == null) {
+            return work.get();
+        }
+        try {
+            return (T) (Object) LOW_PRIORITY.invokeExact(work);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
     }
 
     private TerrainDiffusionCompat() {

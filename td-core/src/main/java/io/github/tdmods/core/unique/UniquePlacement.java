@@ -51,8 +51,8 @@ public final class UniquePlacement extends ConcentricRingsStructurePlacement {
         if (!UniqueStructures.couldBeAt(state.randomState(), structureId, chunkX, chunkZ)) {
             return false;
         }
-        return UniqueStructures.resolvedChunk(state.randomState(), structureId)
-                .map(c -> c.x() == chunkX && c.z() == chunkZ).orElse(false);
+        // Waits only until the search has passed this chunk, not for the whole (uncapped) search.
+        return UniqueStructures.startsAt(state.randomState(), structureId, chunkX, chunkZ);
     }
 
     @Override

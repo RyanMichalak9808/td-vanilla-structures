@@ -8,7 +8,7 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/1.4.2/Vast Structures + Expeditions-1.4.2+26.3.jar`](releases/1.4.2/Vast%20Structures%20+%20Expeditions-1.4.2+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **26.3** | [`releases/1.4.3/Vast Structures + Expeditions-1.4.3+26.3.jar`](releases/1.4.3/Vast%20Structures%20+%20Expeditions-1.4.3+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
 | **1.21.11** | [`releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
@@ -20,7 +20,7 @@ Each jar holds both mods and their shared library:
 
 The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
 
-**Want only one of the two mods?** [`releases/1.4.2/separate-mods/`](releases/1.4.2/separate-mods/) has each 26.3 mod
+**Want only one of the two mods?** [`releases/1.4.3/separate-mods/`](releases/1.4.3/separate-mods/) has each 26.3 mod
 as its own jar, and [`releases/separate-mods/1.21.11/`](releases/separate-mods/1.21.11/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
 same mod is installed twice.
 

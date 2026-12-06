@@ -5,6 +5,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-06: Expeditions 1.4.3 – Quiet Search
+
+### Fixed
+- **Very slow world loading with Expeditions installed (TTD 3.9.x and 3.10.x).** Since 1.4.1 the One-Per-World Wonder
+  site searches have no distance cap, and two things made that hurt world loading:
+  - The searches asked Turbocharged Terrain Diffusion for terrain at normal priority, so every candidate they checked
+    (a full AI terrain tile far from spawn) sat in the same single inference queue as the tiles the spawn area and
+    the player's surroundings need. Searches now run in TTD's low-priority queue (the one Distant Horizons LODs use),
+    behind every real chunk.
+  - A chunk farther from (0, 0) than a search had got waited for the **whole** search to finish, which can take many
+    minutes and, with no cap, has no upper bound. When TTD picks a spawn far from the origin (ocean seeds, large world
+    scales) the spawn chunks hit this and the world sat on "Loading terrain". A chunk now waits only until the search
+    has moved past it, and chunks inside a search's starting radius never wait at all. Wonder sites are unchanged: the
+    same seed still gives the same sites.
+- Each wonder search has its own thread, so a chunk waiting on one search never also waits behind another.
+
+### Notes
+- No distance cap was added back: wonders can still be anywhere beyond `minWonderDistanceFromOrigin` (4,500 blocks).
+- TD Core 1.4.3 holds the fix; Vast Structures 1.0.10 only nests it. Jars in `releases/1.4.3/`.
+
 ## 2026-12-05: Expeditions 1.4.2
 
 ### Added
