@@ -125,7 +125,7 @@ tasks.register('collectReleases', Copy) {
     dependsOn((mods + [':td-bundle']).collect { "${it}:jar" })
     into rootProject.file("releases/${project.property('td_bundle_version')}")
     from(project(':td-bundle').tasks.named('jar')) {
-        // Ryan's name for the all-in-one jar on releases.
+        // Name chosen for the all-in-one jar on releases.
         rename { it.replace('terrain-diffusion-mods-', 'Vast Structures + Expeditions-') }
     }
     into('separate-mods') {
