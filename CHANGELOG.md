@@ -5,6 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-07: Vast Structures 1.1.0 – Trailhead Camps
+
+### Added
+- **An explorer camp at the start of every cliffside-fortress trail** (Turbocharged Terrain Diffusion Overboost). The
+  existing explorer camp (campfire, ruin wall, lantern post, log bench, loot barrel) is placed 7-10 blocks past the
+  trailhead, where the switchback trail meets the valley, so travellers find a fire and a barrel before the climb.
+  No new camp design. The camp still needs flat, dry ground and is skipped if no spot nearby qualifies.
+- `ExplorerCampFeature.placeAtTrailhead` is the hook. TTD finds it by reflection, so Vast Structures does not depend
+  on TTD and TTD does not depend on Vast Structures. Needs a TTD build that has the hook (setting
+  `twinscroll.overboost.trailhead_camps`, on by default); with older TTD builds nothing changes.
+
+### Notes
+- The camp spot is worked out from the trail alone, in the chunk that holds the trail's end, using the trail TTD has
+  already planned for that chunk. No searches and no extra terrain requests, so world loading is not slowed.
+- The normal random explorer camps (1 in 2000) are unchanged. Camps are not `/locate`-able (they never were).
+- Jars: `releases/1.4.4/` (bundle 1.4.4; Expeditions unchanged at 1.4.3).
+
 ## 2026-12-06: Expeditions 1.4.3 – Quiet Search
 
 ### Fixed

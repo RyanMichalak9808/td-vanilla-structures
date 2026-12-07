@@ -55,8 +55,39 @@ public record ExplorerCampFeature() implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        return tryPlace(level, random, origin.getX(), origin.getZ());
+    }
+
+    /**
+     * Soft hook for Terrain Diffusion's Overboost trails (looked up by reflection, signature must not change):
+     * puts one camp just past the end of a fortress trail at {@code (hx, hz)}, which runs in direction
+     * {@code (dx, dz)}. Tries a few spots 6-10 blocks from the trailhead, forward first, and returns false if none
+     * is flat and dry. Only ever reads the 7x7 footprint, so it is cheap and never searches.
+     */
+    public static boolean placeAtTrailhead(WorldGenLevel level, RandomSource random, int hx, int hz, float dx, float dz) {
+        double heading = Math.atan2(dz, dx);
+        double[] turns = {0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4};
+        if (random.nextBoolean()) { // vary which side is tried first, so camps are not always on the same hand
+            for (int i = 1; i < turns.length; i += 2) { double t = turns[i]; turns[i] = turns[i + 1]; turns[i + 1] = t; }
+        }
+        for (int dist = 7; dist <= 10; dist += 3) {
+            for (double turn : turns) {
+                int x = hx + (int) Math.round(Math.cos(heading + turn) * dist);
+                int z = hz + (int) Math.round(Math.sin(heading + turn) * dist);
+                if (!level.ensureCanWrite(new BlockPos(x - 4, 0, z - 4)) || !level.ensureCanWrite(new BlockPos(x + 4, 0, z + 4))) {
+                    continue; // footprint would leave the chunks this step may write
+                }
+                if (tryPlace(level, random, x, z)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean tryPlace(WorldGenLevel level, RandomSource random, int x, int z) {
         // The heightmap placement modifier hands us the first free block above the surface.
-        BlockPos center = SiteSurvey.surface(level, origin.getX(), origin.getZ());
+        BlockPos center = SiteSurvey.surface(level, x, z);
         Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         StructurePlacer3D placer = new StructurePlacer3D(level, random, center, facing);
 
