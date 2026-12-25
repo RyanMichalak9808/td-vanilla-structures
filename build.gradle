@@ -120,10 +120,27 @@ project(':td-expeditions') {
 
 tasks.register('collectReleases', Copy) {
     // releases/<bundle version>/: the all-in-one jar, plus the separate Expeditions and Vast Structures jars under
-    // separate-mods/ (td-core is nested in all of them, so it is not listed). Older releases are left alone.
+    // separate-mods/ (td-core is nested in all of them, so it is not listed). releases/ only shows the current version:
+    // any other version folder at its top is first moved into releases/archived releases/ (commit those moves too).
     def mods = [':td-vast-structures', ':td-expeditions']
+    def releasesDir = rootProject.file('releases')
+    def currentVersion = project.property('td_bundle_version').toString()
     dependsOn((mods + [':td-bundle']).collect { "${it}:jar" })
-    into rootProject.file("releases/${project.property('td_bundle_version')}")
+    doFirst {
+        def archiveDir = new File(releasesDir, 'archived releases')
+        (releasesDir.listFiles() ?: []).findAll {
+            it.isDirectory() && it.name != 'archived releases' && it.name != currentVersion
+        }.each { old ->
+            def target = new File(archiveDir, old.name)
+            if (target.exists()) {
+                throw new GradleException("Cannot archive ${old.name}: '${target}' already exists")
+            }
+            archiveDir.mkdirs()
+            java.nio.file.Files.move(old.toPath(), target.toPath())
+            logger.lifecycle("Archived releases/${old.name} -> releases/archived releases/${old.name}")
+        }
+    }
+    into new File(releasesDir, currentVersion)
     from(project(':td-bundle').tasks.named('jar')) {
         // Name chosen for the all-in-one jar on releases.
         rename { it.replace('terrain-diffusion-mods-', 'Vast Structures + Expeditions-') }

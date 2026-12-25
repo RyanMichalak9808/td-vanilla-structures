@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-25: Releases folder tidy-up
+
+### Changed
+- `releases/` now shows only the current version (`releases/1.4.4/`) and a folder named `archived releases` that
+  holds every older version: `1.4.0` to `1.4.3`, `1.3.5`, `1.3.4` (separate 26.3 jars), `pre-wonders` and `1.21.11`
+  (the last 1.21.11 build). No jar was changed or removed, only moved. Paths in older changelog entries below refer to
+  where the jars were at the time; they are now under `releases/archived releases/`.
+- `./gradlew collectReleases` moves the previous version folder into `releases/archived releases/` before writing the
+  new one. The 1.21.11 build's `collectReleases` writes to `releases/archived releases/1.21.11/`.
+
 ## 2026-12-07: Vast Structures 1.1.0 – Trailhead Camps
 
 ### Added

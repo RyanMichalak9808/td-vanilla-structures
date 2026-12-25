@@ -8,8 +8,8 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/1.4.3/Vast Structures + Expeditions-1.4.3+26.3.jar`](releases/1.4.3/Vast%20Structures%20+%20Expeditions-1.4.3+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
-| **1.21.11** | [`releases/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
+| **26.3** | [`releases/1.4.4/Vast Structures + Expeditions-1.4.4+26.3.jar`](releases/1.4.4/Vast%20Structures%20+%20Expeditions-1.4.4+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **1.21.11** | [`releases/archived releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/archived%20releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
 
@@ -20,9 +20,12 @@ Each jar holds both mods and their shared library:
 
 The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
 
-**Want only one of the two mods?** [`releases/1.4.3/separate-mods/`](releases/1.4.3/separate-mods/) has each 26.3 mod
-as its own jar, and [`releases/separate-mods/1.21.11/`](releases/separate-mods/1.21.11/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
+**Want only one of the two mods?** [`releases/1.4.4/separate-mods/`](releases/1.4.4/separate-mods/) has each 26.3 mod
+as its own jar, and [`releases/archived releases/1.21.11/separate-mods/`](releases/archived%20releases/1.21.11/separate-mods/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
 same mod is installed twice.
+
+**Older versions** are in [`releases/archived releases/`](releases/archived%20releases/): one folder per bundle version (and
+`1.21.11/` for the last 1.21.11 build). `releases/` itself only ever holds the current version.
 
 ## Requirements & installation
 
@@ -42,7 +45,7 @@ same mod is installed twice.
 **About the 1.21.11 version:** it has the same structures as the 26.3 version, wonders included, but not the 1.4.0 Turbocharged Terrain Diffusion support (TTD is 26.3 only). Its source is a separate
 build in [`mc1.21.11/`](mc1.21.11/README.md).
 
-**Prefer the version without the One-Per-World Wonders?** [`releases/pre-wonders/`](releases/pre-wonders/) holds the
+**Prefer the version without the One-Per-World Wonders?** [`releases/archived releases/pre-wonders/`](releases/archived%20releases/pre-wonders/) holds the
 last release before them: Expeditions 1.2.0 (the six feature structures and four megastructures, with no wonders,
 bosses, clue books or Mending changes) and Vast Structures 1.0.3. Use the jars from **one** folder only; never put
 two versions of the same mod in `mods`.
@@ -698,7 +701,9 @@ Requires JDK 25. One Gradle build covers all modules.
 | TD Core (library, already nested in both) | `td-core/build/libs/td-core-<version>+26.3.jar` |
 
 To copy the current jars to `releases/<bundle version>/` (the all-in-one jar plus `separate-mods/`; run the same task
-in `mc1.21.11/` for the 1.21.11 jars):
+in `mc1.21.11/` for the 1.21.11 jars, which go to `releases/archived releases/1.21.11/`). Any older version folder
+still at the top of `releases/` is moved into `releases/archived releases/` first, so only the current version stays
+visible; commit the moves together with the new jars:
 
 ```bash
 ./gradlew collectReleases
@@ -750,7 +755,7 @@ td-bundle/            The all-in-one jar: both mods nested, no code of its own
 mc1.21.11/            The same three modules (plus td-bundle) built for Minecraft 1.21.11
 td-expeditions/       Expeditions: feature structures (world/structure), megastructures (world/mega),
                       wonders (world/wonder), clue books (loot), config, tests
-releases/             Ready-to-use jars: one all-in-one jar per Minecraft version, separate-mods/, pre-wonders/
+releases/             Ready-to-use jars: the current version's folder, plus archived releases/ with every older one
 build.gradle          Shared build logic for every module; gradle.properties holds all versions
 ```
 

@@ -120,18 +120,14 @@ project(':td-expeditions') {
 }
 
 tasks.register('collectReleases', Sync) {
-    // releases/: the all-in-one jar at the top, the separate mod jars under separate-mods/1.21.11/.
-    // Everything belonging to the 26.3 build (and older releases) is left alone.
+    // releases/archived releases/1.21.11/: the all-in-one jar at the top, the separate mod jars under separate-mods/.
+    // The 1.21.11 port is no longer the current release, so it lives with the archived releases. Only this folder is
+    // touched; the 26.3 releases are left alone.
     def mods = [':td-vast-structures', ':td-expeditions']
     dependsOn((mods + [':td-bundle']).collect { "${it}:remapJar" })
-    into rootProject.file('../releases')
+    into rootProject.file('../releases/archived releases/1.21.11')
     from(project(':td-bundle').tasks.named('remapJar'))
-    into('separate-mods/1.21.11') {
+    into('separate-mods') {
         from(mods.collect { project(it).tasks.named('remapJar') })
-    }
-    preserve {
-        include '**'
-        exclude '*+1.21.11.jar'
-        exclude 'separate-mods/1.21.11/**'
     }
 }
