@@ -5,6 +5,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-25: TD Core 1.4.4 – Quiet Spawn (Expeditions 1.4.4, Vast Structures 1.1.1, bundle 1.4.5)
+
+### Fixed
+- **One-Per-World Wonder site searches no longer compete with spawn preparation.** The searches started as soon as the
+  world loaded and sent about 450 terrain requests to Turbocharged Terrain Diffusion while it was still preparing the
+  spawn area. They now wait until the server has finished starting (at most 5 minutes). If a chunk being generated
+  needs a site answer before then, the searches start at once, so no chunk waits on the gate.
+
+### Changed
+- **Large structures place faster when they span several chunks.** A structure that overlaps several chunks is planned
+  again for each of them, with every block outside the current chunk thrown away. Boxes, discs, ellipsoids, capsules
+  and air carving now skip at once when their whole bounding box lies outside the chunk, and rotated positions are
+  worked out with integers instead of a new `BlockPos` per block. All 14 wonder and megastructure builds produce the
+  same blocks as before (checked block for block).
+
+### Notes
+- Jars: `releases/1.4.5/` (bundle 1.4.5, Expeditions 1.4.4, Vast Structures 1.1.1). 1.4.4 moved to
+  `releases/archived releases/1.4.4/`.
+
 ## 2026-12-25: Releases folder tidy-up
 
 ### Changed

@@ -85,6 +85,32 @@ public final class UniqueStructures {
     private static ExecutorService executor;
     private static boolean hooked;
 
+    /**
+     * Opens once the server has finished preparing the spawn area. New searches wait for it, so their terrain
+     * requests (hundreds on a fresh world) do not share the GPU with the spawn chunks a player is waiting on. Opened
+     * early if a chunk actually needs a search's answer (so nothing can wait on itself), and after
+     * {@link #SPAWN_GATE_TIMEOUT_MINUTES} at the latest.
+     */
+    private static volatile java.util.concurrent.CountDownLatch spawnGate = new java.util.concurrent.CountDownLatch(1);
+    private static final long SPAWN_GATE_TIMEOUT_MINUTES = 5;
+
+    private static void openSpawnGate() {
+        spawnGate.countDown();
+    }
+
+    private static void awaitSpawnGate() throws InterruptedException {
+        java.util.concurrent.CountDownLatch gate = spawnGate;
+        if (gate.getCount() == 0) {
+            return;
+        }
+        long started = System.nanoTime();
+        if (!gate.await(SPAWN_GATE_TIMEOUT_MINUTES, java.util.concurrent.TimeUnit.MINUTES)) {
+            LOGGER.info("Wonder site searches start without waiting further for the spawn area");
+        } else {
+            LOGGER.debug("Wonder site search waited {} ms for the spawn area", (System.nanoTime() - started) / 1_000_000);
+        }
+    }
+
     private UniqueStructures() {
     }
 
@@ -99,6 +125,8 @@ public final class UniqueStructures {
                 }
             });
             ServerLifecycleEvents.SERVER_STOPPED.register(server -> shutdown());
+            // The spawn area is prepared before the server counts as started.
+            ServerLifecycleEvents.SERVER_STARTED.register(server -> openSpawnGate());
         }
     }
 
@@ -107,6 +135,10 @@ public final class UniqueStructures {
     }
 
     private static synchronized void load(ServerLevel level) {
+        if (spawnGate.getCount() == 0 && !level.getServer().isReady()) {
+            // A new server (or a world reopened in single player): wait for its spawn area again.
+            spawnGate = new java.util.concurrent.CountDownLatch(1);
+        }
         RandomState randomState = level.getChunkSource().randomState();
         UniqueWonderRegistry registry = level.getServer().getDataStorage().computeIfAbsent(UniqueWonderRegistry.TYPE);
         var generator = level.getChunkSource().getGenerator();
@@ -150,6 +182,12 @@ public final class UniqueStructures {
             // Nothing nearer than the spiral's seeded starting radius is ever tested, so chunks inside it never wait.
             minDistances.put(def.id(), (int) SpiralSearch.start(seed, def.id().getPath(), minDistance).radius());
             sites.put(def.id(), CompletableFuture.supplyAsync(() -> {
+                try {
+                    awaitSpawnGate();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new java.util.concurrent.CancellationException("server stopping");
+                }
                 long started = System.nanoTime();
                 SpiralSearch.SiteRule rule = keepClear(def, registryAccess, seed);
                 // Low priority: every tile this search needs waits behind the tiles real chunks need.
@@ -196,6 +234,7 @@ public final class UniqueStructures {
     }
 
     private static synchronized void shutdown() {
+        openSpawnGate();
         WORLDS.clear();
         if (executor != null) {
             executor.shutdownNow();
@@ -231,6 +270,8 @@ public final class UniqueStructures {
             if (passed(world, id, chunkX, chunkZ)) {
                 return false;
             }
+            // A chunk needs this search's answer: never let it wait on a search that is still waiting for spawn.
+            openSpawnGate();
             java.util.concurrent.locks.LockSupport.parkNanos(WAIT_POLL_NANOS);
             if (Thread.currentThread().isInterrupted()) {
                 return false;
@@ -258,6 +299,9 @@ public final class UniqueStructures {
             return Optional.empty();
         }
         CompletableFuture<Optional<BlockPos>> site = world.sites().get(id);
+        if (site != null && !site.isDone()) {
+            openSpawnGate();
+        }
         return site == null ? Optional.empty() : site.join();
     }
 

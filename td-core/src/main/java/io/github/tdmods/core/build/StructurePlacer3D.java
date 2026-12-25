@@ -122,7 +122,22 @@ public final class StructurePlacer3D {
 
     /** Local-to-world transform without a placer (for planning at structure-start time). */
     public static BlockPos toWorld(BlockPos origin, Direction facing, int x, int y, int z) {
-        return origin.offset(new BlockPos(x, y, z).rotate(rotationFor(facing)));
+        return toWorld(origin, rotationFor(facing), x, y, z);
+    }
+
+    /**
+     * {@code origin.offset(new BlockPos(x, y, z).rotate(rotation))} with the rotation done in ints, so one
+     * {@link BlockPos} is made per position instead of three (same result as BlockPos#rotate).
+     */
+    private static BlockPos toWorld(BlockPos origin, Rotation rotation, int x, int y, int z) {
+        int rx, rz;
+        switch (rotation) {
+            case CLOCKWISE_90 -> { rx = -z; rz = x; }
+            case CLOCKWISE_180 -> { rx = -x; rz = -z; }
+            case COUNTERCLOCKWISE_90 -> { rx = z; rz = -x; }
+            default -> { rx = x; rz = z; }
+        }
+        return new BlockPos(origin.getX() + rx, origin.getY() + y, origin.getZ() + rz);
     }
 
     public WorldGenLevel level() {
@@ -158,7 +173,29 @@ public final class StructurePlacer3D {
     // ------------------------------------------------------------------------------------------------
 
     public BlockPos toWorld(int x, int y, int z) {
-        return origin.offset(new BlockPos(x, y, z).rotate(rotation));
+        return toWorld(origin, rotation, x, y, z);
+    }
+
+    /**
+     * True when this is a clipped build and the local box {@code [min..max]} (inclusive) lies wholly outside the clip,
+     * so nothing in it can be written. Big structures are rebuilt once per chunk they overlap, so most of their boxes
+     * miss any one chunk: skipping those outright saves the per-block hashing, rotation and position work (output
+     * unchanged, since every write outside the clip is dropped anyway).
+     */
+    private boolean boxOutsideClip(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        if (clip == null || measure != null) {
+            return false;
+        }
+        BlockPos a = toWorld(minX, minY, minZ);
+        BlockPos b = toWorld(maxX, maxY, maxZ);
+        return Math.max(a.getX(), b.getX()) < clip.minX() || Math.min(a.getX(), b.getX()) > clip.maxX()
+                || Math.max(a.getY(), b.getY()) < clip.minY() || Math.min(a.getY(), b.getY()) > clip.maxY()
+                || Math.max(a.getZ(), b.getZ()) < clip.minZ() || Math.min(a.getZ(), b.getZ()) > clip.maxZ();
+    }
+
+    /** True when a write at world {@code pos} is certain to be dropped by the clip (never when measuring). */
+    private boolean clippedAway(BlockPos pos) {
+        return measure == null && clip != null && !clip.isInside(pos);
     }
 
     /** Converts a direction from the local (south-facing design) frame into the world frame. */
@@ -309,7 +346,11 @@ public final class StructurePlacer3D {
 
     /** Places a block (given in local orientation) unconditionally. */
     public void place(int x, int y, int z, BlockState localState) {
-        write(toWorld(x, y, z), rotate(localState));
+        BlockPos pos = toWorld(x, y, z);
+        if (clippedAway(pos)) {
+            return;
+        }
+        write(pos, rotate(localState));
     }
 
     public void place(int x, int y, int z, Block block) {
@@ -319,6 +360,9 @@ public final class StructurePlacer3D {
     /** Places a palette block chosen from the block's position (deterministic). */
     public void place(int x, int y, int z, BlockPalette palette) {
         BlockPos pos = toWorld(x, y, z);
+        if (clippedAway(pos)) {
+            return;
+        }
         write(pos, rotate(palette.pick(hash(pos, PALETTE_SALT))));
     }
 
@@ -355,6 +399,9 @@ public final class StructurePlacer3D {
 
     /** Fills the local box (inclusive) with a palette. */
     public void fill(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, BlockPalette palette) {
+        if (boxOutsideClip(minX, minY, minZ, maxX, maxY, maxZ)) {
+            return;
+        }
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
@@ -380,6 +427,9 @@ public final class StructurePlacer3D {
      * too, so a structure carved into a riverbank stays dry.
      */
     public void carveInteriorAir(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        if (boxOutsideClip(minX, minY, minZ, maxX, maxY, maxZ)) {
+            return;
+        }
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
@@ -498,6 +548,9 @@ public final class StructurePlacer3D {
 
     public void disc(int y, double radius, BlockPalette palette) {
         int r = (int) Math.ceil(radius);
+        if (boxOutsideClip(-r, y, -r, r, y, r)) {
+            return;
+        }
         for (int x = -r; x <= r; x++) {
             for (int z = -r; z <= r; z++) {
                 if (inDisc(x, z, radius)) {
@@ -509,6 +562,10 @@ public final class StructurePlacer3D {
 
     /** A solid ellipsoid centred at local {@code (cx, cy, cz)} with radii {@code rx, ry, rz} (for sculpture). */
     public void ellipsoid(double cx, double cy, double cz, double rx, double ry, double rz, BlockPalette palette) {
+        if (boxOutsideClip((int) Math.floor(cx - rx), (int) Math.floor(cy - ry), (int) Math.floor(cz - rz),
+                (int) Math.ceil(cx + rx), (int) Math.ceil(cy + ry), (int) Math.ceil(cz + rz))) {
+            return;
+        }
         for (int x = (int) Math.floor(cx - rx); x <= (int) Math.ceil(cx + rx); x++) {
             for (int y = (int) Math.floor(cy - ry); y <= (int) Math.ceil(cy + ry); y++) {
                 for (int z = (int) Math.floor(cz - rz); z <= (int) Math.ceil(cz + rz); z++) {
@@ -527,6 +584,12 @@ public final class StructurePlacer3D {
      */
     public void capsule(double x0, double y0, double z0, double x1, double y1, double z1, double r0, double r1,
                         BlockPalette palette) {
+        double rMax = Math.max(r0, r1);
+        if (boxOutsideClip((int) Math.floor(Math.min(x0, x1) - rMax), (int) Math.floor(Math.min(y0, y1) - rMax),
+                (int) Math.floor(Math.min(z0, z1) - rMax), (int) Math.ceil(Math.max(x0, x1) + rMax),
+                (int) Math.ceil(Math.max(y0, y1) + rMax), (int) Math.ceil(Math.max(z0, z1) + rMax))) {
+            return;
+        }
         double length = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
         int steps = Math.max(1, (int) Math.ceil(length * 2));
         for (int i = 0; i <= steps; i++) {
