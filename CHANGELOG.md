@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). Releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25), and from bundle 1.4.7 on also 26.2 (Fabric API 0.161.2+26.2).
 
+## 2026-12-27: Bundle 1.4.9 – Chunks First (TD Core 1.4.8, Expeditions 1.4.8, Vast Structures 1.1.5)
+
+### Changed
+- **The One-Per-World Wonder searches pause while chunks are being generated**, and go on once no chunk has been started
+  or finished for a minute. Before, a search's terrain tile could run between two chunks' tiles; without a GPU one can
+  take over half a minute.
+- Which chunk holds a wonder does not change. A chunk that needs a search's answer still waits for it, and that search
+  runs for as long as the chunk waits. If generation never stops, each search still runs for one minute in every eleven.
+
+### Notes
+- Jars: `releases/1.4.9/26.3/` and `releases/1.4.9/26.2/`. 1.4.8 moved to `releases/archived releases/1.4.8/`.
+
 ## 2026-12-27: Bundle 1.4.8 – Strongholds First (TD Core 1.4.7, Expeditions 1.4.7, Vast Structures 1.1.4)
 
 ### Fixed

@@ -5,6 +5,7 @@ import io.github.tdmods.core.structure.TerrainSampler;
 import io.github.tdmods.core.world.TerrainDiffusionCompat;
 import io.github.tdmods.core.world.TerrainDiffusionDetector;
 import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -79,7 +80,8 @@ public final class UniqueStructures {
     /** One world's resolution state, keyed by the Overworld's {@link RandomState} (shared by its structure state). */
     private record WorldState(UniqueWonderRegistry registry, SpawnChunks spawnChunks,
                               Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites,
-                              Map<Identifier, Integer> minDistances, Map<Identifier, Double> frontier) {
+                              Map<Identifier, Integer> minDistances, Map<Identifier, Double> frontier,
+                              SearchPause pause) {
     }
 
     /**
@@ -177,6 +179,14 @@ public final class UniqueStructures {
                     openSpawnGate();
                 }
             });
+            ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+                if (generated && level.dimension() == Level.OVERWORLD) {
+                    WorldState world = WORLDS.get(level.getChunkSource().randomState());
+                    if (world != null) {
+                        world.pause().chunkSeen();
+                    }
+                }
+            });
             ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> openSpawnGate());
         }
     }
@@ -208,6 +218,7 @@ public final class UniqueStructures {
         Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites = new LinkedHashMap<>();
         Map<Identifier, Integer> minDistances = new LinkedHashMap<>();
         Map<Identifier, Double> frontier = new java.util.concurrent.ConcurrentHashMap<>();
+        SearchPause pause = new SearchPause(System::nanoTime);
         if (executor == null) {
             // One thread per structure: a chunk waiting for one search to pass it must not also wait for the others.
             // The threads mostly sleep on TTD's low-priority queue, so this costs no extra GPU time.
@@ -245,7 +256,8 @@ public final class UniqueStructures {
                 SpiralSearch.SiteRule rule = avoidSpawn(keepClear(def, registryAccess, seed), spawnChunks);
                 // Low priority: every tile this search needs waits behind the tiles real chunks need.
                 Optional<BlockPos> site = TerrainDiffusionCompat.lowPriority(() -> SpiralSearch.search(seed, def.id().getPath(),
-                        minDistance, coarse, terrain, rule, r -> frontier.put(def.id(), r), maxRadius));
+                        minDistance, coarse == null ? null : pause.pausing(def.id(), coarse),
+                        pause.pausing(def.id(), terrain), rule, r -> frontier.put(def.id(), r), maxRadius));
                 registry.resolve(key, site);
                 LOGGER.info("{} site resolved in {} ms: {}", key, (System.nanoTime() - started) / 1_000_000,
                         site.map(BlockPos::toShortString).orElse("no valid site inside the world border"));
@@ -260,7 +272,7 @@ public final class UniqueStructures {
                 return Optional.empty();
             }));
         }
-        WORLDS.put(randomState, new WorldState(registry, spawnChunks, sites, minDistances, frontier));
+        WORLDS.put(randomState, new WorldState(registry, spawnChunks, sites, minDistances, frontier, pause));
     }
 
     /** The definition's rule, also rejecting sites next to a potential start of any {@code keepClearOf} set. */
@@ -322,6 +334,7 @@ public final class UniqueStructures {
         if (world == null || !world.sites().containsKey(id)) {
             return false;
         }
+        world.pause().chunkSeen();
         CompletableFuture<Optional<BlockPos>> site = world.sites().get(id);
         return site.isDone() || !passed(world, id, chunkX, chunkZ);
     }
@@ -338,17 +351,23 @@ public final class UniqueStructures {
         if (site == null) {
             return false;
         }
-        while (!site.isDone()) {
-            if (passed(world, id, chunkX, chunkZ)) {
-                return false;
+        // This search must not pause while a chunk waits for it.
+        world.pause().startWaiting(id);
+        try {
+            while (!site.isDone()) {
+                if (passed(world, id, chunkX, chunkZ)) {
+                    return false;
+                }
+                if (ruledOutBySpawn(world.spawnChunks(), chunkX, chunkZ)) {
+                    return false;
+                }
+                java.util.concurrent.locks.LockSupport.parkNanos(WAIT_POLL_NANOS);
+                if (Thread.currentThread().isInterrupted()) {
+                    return false;
+                }
             }
-            if (ruledOutBySpawn(world.spawnChunks(), chunkX, chunkZ)) {
-                return false;
-            }
-            java.util.concurrent.locks.LockSupport.parkNanos(WAIT_POLL_NANOS);
-            if (Thread.currentThread().isInterrupted()) {
-                return false;
-            }
+        } finally {
+            world.pause().doneWaiting(id);
         }
         return site.join().map(ChunkPos::containing).map(c -> c.x() == chunkX && c.z() == chunkZ).orElse(false);
     }
@@ -382,7 +401,15 @@ public final class UniqueStructures {
                 }
             }
         }
-        return site == null ? Optional.empty() : site.join();
+        if (site == null) {
+            return Optional.empty();
+        }
+        world.pause().startWaiting(id);
+        try {
+            return site.join();
+        } finally {
+            world.pause().doneWaiting(id);
+        }
     }
 
     /** The resolved site if the search has finished, without waiting (for loot, commands and other game-thread use). */
