@@ -4,25 +4,27 @@ Fabric mods for **Minecraft 26.3 and 26.2** that make the vast, realistic landsc
 [Turbocharged Terrain Diffusion](https://github.com/RyanMichalak9808/turbocharged-terrain-diffusion-mc) (TTD 3.9.0 and
 newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, without the TTD-only speed-ups below.
 
-**One jar, both mods included. The same file works on Minecraft 26.3 and 26.2:**
+**Pick one of these. Every jar works on both Minecraft 26.3 and 26.2:**
 
-| Minecraft | Download | Requires |
-|---|---|---|
-| **26.3 and 26.2** | [`releases/1.4.11/26.2-26.3/Vast Structures + Expeditions-1.4.11+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.11+26.2-26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3 (or 0.161.2+26.2 on 26.2), Java 25 |
-| **1.21.11** | [`releases/archived releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/archived%20releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
+| You want | Download |
+|---|---|
+| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.11+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.11+26.2-26.3.jar) |
+| **Only Vast Structures** | [`td-vast-structures-1.1.7+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/separate-mods/td-vast-structures-1.1.7+26.2-26.3.jar) |
+| **Only Expeditions** | [`td-expeditions-1.4.10+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/separate-mods/td-expeditions-1.4.10+26.2-26.3.jar) |
 
-Each jar holds both mods and their shared library:
+They need Fabric Loader 0.20.1+, Fabric API (0.167.0+26.3, or 0.161.2+26.2 on 26.2) and Java 25. Do not put the combined jar and
+a single-mod jar in `mods` together: they contain the same mods.
+
+**Minecraft 1.21.11** (needs Fabric API 0.141.6+1.21.11 and Java 21+): [both mods in one jar](releases/archived%20releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar), or [each on its own](releases/archived%20releases/1.21.11/separate-mods/).
+
+What the two mods do:
 
 | Mod | In short |
 |---|---|
 | [**Terrain Diffusion Vast Structures**](#terrain-diffusion-vast-structures) (`td_vast_structures`) | Retunes **vanilla** structures for vast terrain and adds explorer camps. Works in **every** world. |
 | [**Terrain Diffusion Expeditions**](#terrain-diffusion-expeditions) (`td_expeditions`) | **Fourteen new structures**: four One-Per-World Wonders guarded by bosses, four multi-chunk megastructures and six smaller ones, plus clue books that lead to the wonders. Generates **only in Terrain Diffusion worlds** by default. |
 
-The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
-
-**Want only one of the two mods?** [`releases/1.4.11/26.2-26.3/separate-mods/`](releases/1.4.11/26.2-26.3/separate-mods/) has each mod
-as its own jar (also for both Minecraft versions), and [`releases/archived releases/1.21.11/separate-mods/`](releases/archived%20releases/1.21.11/separate-mods/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
-same mod is installed twice.
+The shared library, **TD Core** (`td_core`), is nested inside every jar, so you never install it separately.
 
 **Older versions** are in [`releases/archived releases/`](releases/archived%20releases/): one folder per bundle version (and
 `1.21.11/` for the last 1.21.11 build). `releases/` itself only ever holds the current version.
@@ -38,7 +40,7 @@ same mod is installed twice.
 | Terrain Diffusion | required for Expeditions to generate anything; optional for Vast Structures |
 
 1. Install Fabric Loader for Minecraft 26.3 or 26.2 and put **Fabric API** in your `mods` folder.
-2. Download the jar (table above) and drop it into `mods`. It is complete and
+2. Download the jar you want (table above) and drop it into `mods`. It is complete and
    ready to use.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
 
