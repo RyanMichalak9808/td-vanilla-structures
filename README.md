@@ -4,12 +4,11 @@ Fabric mods for **Minecraft 26.3 and 26.2** that make the vast, realistic landsc
 [Turbocharged Terrain Diffusion](https://github.com/RyanMichalak9808/turbocharged-terrain-diffusion-mc) (TTD 3.9.0 and
 newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, without the TTD-only speed-ups below.
 
-**One jar per Minecraft version, both mods included:**
+**One jar, both mods included. The same file works on Minecraft 26.3 and 26.2:**
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/1.4.10/26.3/Vast Structures + Expeditions-1.4.10+26.3.jar`](releases/1.4.10/26.3/Vast%20Structures%20+%20Expeditions-1.4.10+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
-| **26.2** | [`releases/1.4.10/26.2/Vast Structures + Expeditions-1.4.10+26.2.jar`](releases/1.4.10/26.2/Vast%20Structures%20+%20Expeditions-1.4.10+26.2.jar) | Fabric Loader 0.20.1+, Fabric API 0.161.2+26.2, Java 25 |
+| **26.3 and 26.2** | [`releases/1.4.11/26.2-26.3/Vast Structures + Expeditions-1.4.11+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.11+26.2-26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3 (or 0.161.2+26.2 on 26.2), Java 25 |
 | **1.21.11** | [`releases/archived releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/archived%20releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
@@ -21,8 +20,8 @@ Each jar holds both mods and their shared library:
 
 The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
 
-**Want only one of the two mods?** `separate-mods/` in [`releases/1.4.10/26.3/`](releases/1.4.10/26.3/) and [`releases/1.4.10/26.2/`](releases/1.4.10/26.2/) has each mod
-as its own jar, and [`releases/archived releases/1.21.11/separate-mods/`](releases/archived%20releases/1.21.11/separate-mods/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
+**Want only one of the two mods?** [`releases/1.4.11/26.2-26.3/separate-mods/`](releases/1.4.11/26.2-26.3/separate-mods/) has each mod
+as its own jar (also for both Minecraft versions), and [`releases/archived releases/1.21.11/separate-mods/`](releases/archived%20releases/1.21.11/separate-mods/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
 same mod is installed twice.
 
 **Older versions** are in [`releases/archived releases/`](releases/archived%20releases/): one folder per bundle version (and
@@ -32,14 +31,14 @@ same mod is installed twice.
 
 | | Version |
 |---|---|
-| Minecraft | 26.3 or 26.2 (each has its own jar) |
+| Minecraft | 26.3 or 26.2 (same jar) |
 | Fabric Loader | 0.20.1 or newer |
 | Fabric API | 0.167.0+26.3 or newer, or 0.161.2+26.2 for 26.2 |
 | Java | 25 |
 | Terrain Diffusion | required for Expeditions to generate anything; optional for Vast Structures |
 
 1. Install Fabric Loader for Minecraft 26.3 or 26.2 and put **Fabric API** in your `mods` folder.
-2. Download the one jar for your Minecraft version (table above) and drop it into `mods`. It is complete and
+2. Download the jar (table above) and drop it into `mods`. It is complete and
    ready to use.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
 
@@ -704,15 +703,19 @@ Requires JDK 25. One Gradle build covers all modules.
 For Minecraft 26.2, add `-Pmc=26.2` to any Gradle command. Its jars land in `<module>/build/mc26.2/libs/`; see
 [`mc26.2/README.md`](mc26.2/README.md).
 
-To copy the current jars to `releases/<bundle version>/<Minecraft version>/` (the all-in-one jar plus `separate-mods/`; run the same task
-in `mc1.21.11/` for the 1.21.11 jars, which go to `releases/archived releases/1.21.11/`). Any older version folder
-still at the top of `releases/` is moved into `releases/archived releases/` first, so only the current version stays
-visible; commit the moves together with the new jars:
+To build a release, run the script below. It builds both Minecraft versions, merges them into one jar each and fills
+`releases/<bundle version>/26.2-26.3/` (the all-in-one jar plus `separate-mods/`). Any older version folder still at the
+top of `releases/` is moved into `releases/archived releases/`, so only the current version stays visible; commit the
+moves together with the new jars. The 1.21.11 jars have their own Gradle task, `collectReleases` in `mc1.21.11/`.
 
 ```bash
-./gradlew collectReleases
-./gradlew collectReleases -Pmc=26.2
+python3 tools/package-release.py
+python3 tools/check-merged-jar.py <work dir> 26.3,26.2 "releases/<version>/26.2-26.3/<jar>"   # boots real servers
 ```
+
+**How one jar runs on two Minecraft versions:** files that are the same for both are stored once. The few that differ
+(about 15 classes, plus loot tables, biome tags and similar data) sit in small nested mods, one per Minecraft version, and
+Fabric Loader only loads the one that matches the game.
 
 `./gradlew build` also runs headless worldgen tests that boot Minecraft's registries with no game or server:
 - Every feature structure is generated across several seeds, checking for runtime errors and that writes stay inside

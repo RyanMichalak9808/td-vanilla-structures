@@ -28,6 +28,7 @@ public final class TDVastStructures implements ModInitializer {
 
     /** Id of the built-in datapack; its files live at {@code resourcepacks/vast_structures/} inside the jar. */
     public static final Identifier BUILTIN_PACK_ID = id("vast_structures");
+    private static final String BUILTIN_PACK_META = "resourcepacks/vast_structures/pack.mcmeta";
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -43,6 +44,14 @@ public final class TDVastStructures implements ModInitializer {
     private static void registerBuiltinDatapack() {
         ModContainer container = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .orElseThrow(() -> new IllegalStateException("Mod container for " + MOD_ID + " not found"));
+        // The jar for several Minecraft versions keeps each version's copy of the pack in a nested mod, and only
+        // the one for the running version is loaded (tools/merge_versions.py).
+        if (container.findPath(BUILTIN_PACK_META).isEmpty()) {
+            container = container.getContainedMods().stream()
+                    .filter(mod -> mod.findPath(BUILTIN_PACK_META).isPresent())
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(BUILTIN_PACK_META + " not found in " + MOD_ID));
+        }
 
         // Fabric API 26.3's successor to ResourceManagerHelper.registerBuiltinResourcePack(...,
         // ResourcePackActivationType.ALWAYS_ENABLED); the v0 helper is deprecated and simply delegates here.

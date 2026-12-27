@@ -12,6 +12,7 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 | Bundle | Expeditions | Vast Structures | TD Core | Update |
 |---|---|---|---|---|
+| 1.4.11 | 1.4.10 | 1.1.7 | 1.4.10 | One Jar |
 | 1.4.10 | 1.4.9 | 1.1.6 | 1.4.9 | Clean Stop |
 | 1.4.9 | 1.4.8 | 1.1.5 | 1.4.8 | Chunks First |
 | 1.4.8 | 1.4.7 | 1.1.4 | 1.4.7 | Strongholds First |
@@ -27,6 +28,17 @@ missing for one of them usually belongs to another. No bundle version was skippe
 | 1.3.4 | 1.3.4 | 1.0.4, later 1.0.5 | 1.3.0 | First all-in-one jar |
 
 Before bundle 1.3.4 the mods were only released as separate jars.
+
+## 2026-12-27: Bundle 1.4.11 – One Jar (TD Core 1.4.10, Expeditions 1.4.10, Vast Structures 1.1.7)
+
+### Changed
+- **One jar for Minecraft 26.2 and 26.3.** The same file works on both, so there is no wrong one to pick. The separate
+  Vast Structures and Expeditions jars work the same way. Structures, loot and settings are the same as in 1.4.10.
+
+### Notes
+- Jars: `releases/1.4.11/26.2-26.3/`. 1.4.10 moved to `releases/archived releases/1.4.10/`.
+- Replace the old jar. Do not keep it next to the new one.
+- Building: `tools/package-release.py` replaces the `collectReleases` task.
 
 ## 2026-12-27: Bundle 1.4.10 – Clean Stop (TD Core 1.4.9, Expeditions 1.4.9, Vast Structures 1.1.6)
 
