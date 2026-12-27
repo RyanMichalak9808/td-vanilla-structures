@@ -132,7 +132,7 @@ project(':td-expeditions') {
 }
 
 tasks.register('collectReleases', Copy) {
-    // releases/<bundle version>/: the all-in-one jar, plus the separate Expeditions and Vast Structures jars under
+    // releases/<bundle version>/<Minecraft version>/ (run it once plain and once with -Pmc=26.2): the all-in-one jar, plus the separate Expeditions and Vast Structures jars under
     // separate-mods/ (td-core is nested in all of them, so it is not listed). releases/ only shows the current version:
     // any other version folder at its top is first moved into releases/archived releases/ (commit those moves too).
     def mods = [':td-vast-structures', ':td-expeditions']
@@ -153,7 +153,7 @@ tasks.register('collectReleases', Copy) {
             logger.lifecycle("Archived releases/${old.name} -> releases/archived releases/${old.name}")
         }
     }
-    into new File(releasesDir, currentVersion)
+    into new File(new File(releasesDir, currentVersion), rootProject.minecraft_version)
     from(project(':td-bundle').tasks.named('jar')) {
         // Name chosen for the all-in-one jar on releases.
         rename { it.replace('terrain-diffusion-mods-', 'Vast Structures + Expeditions-') }

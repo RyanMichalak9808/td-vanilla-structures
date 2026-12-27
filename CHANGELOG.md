@@ -2,8 +2,20 @@
 
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and each mod uses
-[Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
-0.167.0+26.3, Java 25).
+[Semantic Versioning](https://semver.org/). Releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
+0.167.0+26.3, Java 25), and from bundle 1.4.7 on also 26.2 (Fabric API 0.161.2+26.2).
+
+## 2026-12-27: Bundle 1.4.7 – Second Home (TD Core 1.4.6, Expeditions 1.4.6, Vast Structures 1.1.3)
+
+### Added
+- **Jars for Minecraft 26.2.** Same structures, loot and settings as on 26.3. Use the jar whose name ends in your
+  Minecraft version.
+- `./gradlew build -Pmc=26.2` builds them from the same sources. The few classes that differ are in `mc26.2/`; loot tables,
+  features, mob spawns and biome tags are converted while building.
+
+### Notes
+- Nothing changes on 26.3.
+- Jars: `releases/1.4.7/26.3/` and `releases/1.4.7/26.2/`. 1.4.6 moved to `releases/archived releases/1.4.6/`.
 
 ## 2026-12-27: TD Core 1.4.5 – Spawn First (Expeditions 1.4.5, Vast Structures 1.1.2, bundle 1.4.6)
 

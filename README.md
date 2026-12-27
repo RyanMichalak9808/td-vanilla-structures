@@ -1,6 +1,6 @@
 # td-vanilla-structures
 
-Fabric mods for **Minecraft 26.3** that make the vast, realistic landscapes of
+Fabric mods for **Minecraft 26.3 and 26.2** that make the vast, realistic landscapes of
 [Turbocharged Terrain Diffusion](https://github.com/RyanMichalak9808/turbocharged-terrain-diffusion-mc) (TTD 3.9.0 and
 newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, without the TTD-only speed-ups below.
 
@@ -8,7 +8,8 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | Minecraft | Download | Requires |
 |---|---|---|
-| **26.3** | [`releases/1.4.6/Vast Structures + Expeditions-1.4.6+26.3.jar`](releases/1.4.6/Vast%20Structures%20+%20Expeditions-1.4.6+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **26.3** | [`releases/1.4.7/26.3/Vast Structures + Expeditions-1.4.7+26.3.jar`](releases/1.4.7/26.3/Vast%20Structures%20+%20Expeditions-1.4.7+26.3.jar) | Fabric Loader 0.20.1+, Fabric API 0.167.0+26.3, Java 25 |
+| **26.2** | [`releases/1.4.7/26.2/Vast Structures + Expeditions-1.4.7+26.2.jar`](releases/1.4.7/26.2/Vast%20Structures%20+%20Expeditions-1.4.7+26.2.jar) | Fabric Loader 0.20.1+, Fabric API 0.161.2+26.2, Java 25 |
 | **1.21.11** | [`releases/archived releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar`](releases/archived%20releases/1.21.11/terrain-diffusion-mods-1.3.4+1.21.11.jar) | Fabric Loader 0.20.1+, Fabric API 0.141.6+1.21.11, Java 21+ |
 
 Each jar holds both mods and their shared library:
@@ -20,7 +21,7 @@ Each jar holds both mods and their shared library:
 
 The shared library, **TD Core** (`td_core`), is nested inside, so you never install it separately.
 
-**Want only one of the two mods?** [`releases/1.4.6/separate-mods/`](releases/1.4.6/separate-mods/) has each 26.3 mod
+**Want only one of the two mods?** `separate-mods/` in [`releases/1.4.7/26.3/`](releases/1.4.7/26.3/) and [`releases/1.4.7/26.2/`](releases/1.4.7/26.2/) has each mod
 as its own jar, and [`releases/archived releases/1.21.11/separate-mods/`](releases/archived%20releases/1.21.11/separate-mods/) the 1.21.11 ones. Use **either** the all-in-one jar **or** separate jars, never both: Fabric refuses to start when the
 same mod is installed twice.
 
@@ -31,13 +32,13 @@ same mod is installed twice.
 
 | | Version |
 |---|---|
-| Minecraft | 26.3 |
+| Minecraft | 26.3 or 26.2 (each has its own jar) |
 | Fabric Loader | 0.20.1 or newer |
-| Fabric API | 0.167.0+26.3 or newer |
+| Fabric API | 0.167.0+26.3 or newer, or 0.161.2+26.2 for 26.2 |
 | Java | 25 |
 | Terrain Diffusion | required for Expeditions to generate anything; optional for Vast Structures |
 
-1. Install Fabric Loader for Minecraft 26.3 and put **Fabric API** in your `mods` folder.
+1. Install Fabric Loader for Minecraft 26.3 or 26.2 and put **Fabric API** in your `mods` folder.
 2. Download the one jar for your Minecraft version (table above) and drop it into `mods`. It is complete and
    ready to use.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
@@ -700,13 +701,17 @@ Requires JDK 25. One Gradle build covers all modules.
 | Expeditions | `td-expeditions/build/libs/td-expeditions-<version>+26.3.jar` |
 | TD Core (library, already nested in both) | `td-core/build/libs/td-core-<version>+26.3.jar` |
 
-To copy the current jars to `releases/<bundle version>/` (the all-in-one jar plus `separate-mods/`; run the same task
+For Minecraft 26.2, add `-Pmc=26.2` to any Gradle command. Its jars land in `<module>/build/mc26.2/libs/`; see
+[`mc26.2/README.md`](mc26.2/README.md).
+
+To copy the current jars to `releases/<bundle version>/<Minecraft version>/` (the all-in-one jar plus `separate-mods/`; run the same task
 in `mc1.21.11/` for the 1.21.11 jars, which go to `releases/archived releases/1.21.11/`). Any older version folder
 still at the top of `releases/` is moved into `releases/archived releases/` first, so only the current version stays
 visible; commit the moves together with the new jars:
 
 ```bash
 ./gradlew collectReleases
+./gradlew collectReleases -Pmc=26.2
 ```
 
 `./gradlew build` also runs headless worldgen tests that boot Minecraft's registries with no game or server:
