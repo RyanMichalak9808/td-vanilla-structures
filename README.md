@@ -43,7 +43,7 @@ same mod is installed twice.
    ready to use.
 3. Create a world with the Terrain Diffusion world preset. Changes only apply to chunks generated after installing.
 
-**About the 1.21.11 version:** it has the same structures as the 26.3 version, wonders included, but not the 1.4.0 Turbocharged Terrain Diffusion support (TTD is 26.3 only). Its source is a separate
+**About the 1.21.11 version:** it has the same structures as the 26.3 version, wonders included, but not the 1.4.0 Turbocharged Terrain Diffusion support (TTD is only for 26.3 and 26.2). Its source is a separate
 build in [`mc1.21.11/`](mc1.21.11/README.md).
 
 **Prefer the version without the One-Per-World Wonders?** [`releases/archived releases/pre-wonders/`](releases/archived%20releases/pre-wonders/) holds the

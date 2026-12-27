@@ -5,6 +5,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). Releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25), and from bundle 1.4.7 on also 26.2 (Fabric API 0.161.2+26.2).
 
+## Which version is which
+
+The all-in-one jar (the bundle) and the mods inside it each have their own version number, so a number that seems to be
+missing for one of them usually belongs to another. No bundle version was skipped.
+
+| Bundle | Expeditions | Vast Structures | TD Core | Update |
+|---|---|---|---|---|
+| 1.4.10 | 1.4.9 | 1.1.6 | 1.4.9 | Clean Stop |
+| 1.4.9 | 1.4.8 | 1.1.5 | 1.4.8 | Chunks First |
+| 1.4.8 | 1.4.7 | 1.1.4 | 1.4.7 | Strongholds First |
+| 1.4.7 | 1.4.6 | 1.1.3 | 1.4.6 | Second Home |
+| 1.4.6 | 1.4.5 | 1.1.2 | 1.4.5 | Spawn First |
+| 1.4.5 | 1.4.4 | 1.1.1 | 1.4.4 | Quiet Spawn |
+| 1.4.4 | 1.4.3 | 1.1.0 | 1.4.3 | Trailhead Camps |
+| 1.4.3 | 1.4.3 | 1.0.10 | 1.4.3 | Quiet Search |
+| 1.4.2 | 1.4.2 | 1.0.9 | 1.4.2 | Wonder map for Turbocharged Terrain Diffusion |
+| 1.4.1 | 1.4.1 | 1.0.8 | 1.4.1 | No distance cap on the wonders |
+| 1.4.0 | 1.4.0 | 1.0.7 | 1.4.0 | Turbocharged Terrain Diffusion 3.9.0 support |
+| 1.3.5 | 1.3.4 | 1.0.6 | 1.3.0 | Vanilla structure spacing, rarer explorer camps |
+| 1.3.4 | 1.3.4 | 1.0.4, later 1.0.5 | 1.3.0 | First all-in-one jar |
+
+Before bundle 1.3.4 the mods were only released as separate jars.
+
 ## 2026-12-27: Bundle 1.4.10 – Clean Stop (TD Core 1.4.9, Expeditions 1.4.9, Vast Structures 1.1.6)
 
 ### Fixed
