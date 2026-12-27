@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). Releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25), and from bundle 1.4.7 on also 26.2 (Fabric API 0.161.2+26.2).
 
+## 2026-12-27: Bundle 1.4.10 – Clean Stop (TD Core 1.4.9, Expeditions 1.4.9, Vast Structures 1.1.6)
+
+### Fixed
+- **The server (or a single-player world) stops right away even if a chunk is waiting for a One-Per-World Wonder search.**
+  Chunks more than about 4,500 blocks from (0, 0) can wait for a search to pass them, and Minecraft does not stop before
+  its unfinished chunks are done. Without a GPU that could take many minutes. While the server stops, those chunks are
+  now answered at once and remembered, and the search does not put a wonder's start in one of them.
+
+### Notes
+- Jars: `releases/1.4.10/26.3/` and `releases/1.4.10/26.2/`. 1.4.9 moved to `releases/archived releases/1.4.9/`.
+
 ## 2026-12-27: Bundle 1.4.9 – Chunks First (TD Core 1.4.8, Expeditions 1.4.8, Vast Structures 1.1.5)
 
 ### Changed

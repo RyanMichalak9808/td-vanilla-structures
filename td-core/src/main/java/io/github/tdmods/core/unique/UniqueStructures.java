@@ -99,7 +99,7 @@ public final class UniqueStructures {
      * Opens once the spawn area is loaded: when the first player is in the world in single player (their spawn chunks
      * load after the server counts as started), when the server has started on a dedicated server. No search runs
      * before that, so its terrain requests (hundreds on a fresh world) never compete with the spawn chunks. Chunks
-     * generated meanwhile do not wait either, see {@link SpawnChunks}.
+     * generated meanwhile do not wait either, see {@link SpawnChunks}. It closes again while the server stops.
      */
     private static CountDownLatch spawnGate = new CountDownLatch(1);
     /** Guards {@link #spawnGate}: a chunk is recorded in {@link SpawnChunks} before the gate opens, or not at all. */
@@ -173,6 +173,9 @@ public final class UniqueStructures {
                     load(level);
                 }
             });
+            // Minecraft waits for its unfinished chunks before it stops, and a chunk may be waiting for a search. Answer
+            // those chunks like the ones made while spawn loads: no site there, and the search keeps out of them.
+            ServerLifecycleEvents.SERVER_STOPPING.register(server -> closeSpawnGate());
             ServerLifecycleEvents.SERVER_STOPPED.register(server -> shutdown());
             ServerLifecycleEvents.SERVER_STARTED.register(server -> {
                 if (server.isDedicatedServer()) {
@@ -258,7 +261,13 @@ public final class UniqueStructures {
                 Optional<BlockPos> site = TerrainDiffusionCompat.lowPriority(() -> SpiralSearch.search(seed, def.id().getPath(),
                         minDistance, coarse == null ? null : pause.pausing(def.id(), coarse),
                         pause.pausing(def.id(), terrain), rule, r -> frontier.put(def.id(), r), maxRadius));
-                registry.resolve(key, site);
+                synchronized (GATE_LOCK) {
+                    if (spawnGate.getCount() > 0) {
+                        // The server is stopping: this chunk may just have been told that no site is there.
+                        throw new java.util.concurrent.CancellationException("server stopping");
+                    }
+                    registry.resolve(key, site);
+                }
                 LOGGER.info("{} site resolved in {} ms: {}", key, (System.nanoTime() - started) / 1_000_000,
                         site.map(BlockPos::toShortString).orElse("no valid site inside the world border"));
                 return site;
@@ -358,8 +367,12 @@ public final class UniqueStructures {
                 if (passed(world, id, chunkX, chunkZ)) {
                     return false;
                 }
-                if (ruledOutBySpawn(world.spawnChunks(), chunkX, chunkZ)) {
-                    return false;
+                synchronized (GATE_LOCK) {
+                    // Once a site is recorded, its search is done in a moment; then only that site counts.
+                    if (world.registry().get(id.toString()).isEmpty()
+                            && ruledOutBySpawn(world.spawnChunks(), chunkX, chunkZ)) {
+                        return false;
+                    }
                 }
                 java.util.concurrent.locks.LockSupport.parkNanos(WAIT_POLL_NANOS);
                 if (Thread.currentThread().isInterrupted()) {
