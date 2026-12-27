@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). Releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25), and from bundle 1.4.7 on also 26.2 (Fabric API 0.161.2+26.2).
 
+## 2026-12-27: Bundle 1.4.8 – Strongholds First (TD Core 1.4.7, Expeditions 1.4.7, Vast Structures 1.1.4)
+
+### Fixed
+- **A new world on a server without a GPU no longer sits without generating chunks for many minutes.** The One-Per-World
+  Wonder searches started as soon as the server was up, while Minecraft was still choosing its stronghold positions.
+  Every chunk needs those positions, and each terrain lookup for them had to wait behind a search tile. The searches now
+  begin once the stronghold positions are chosen.
+
+### Notes
+- Jars: `releases/1.4.8/26.3/` and `releases/1.4.8/26.2/`. 1.4.7 moved to `releases/archived releases/1.4.7/`.
+
 ## 2026-12-27: Bundle 1.4.7 – Second Home (TD Core 1.4.6, Expeditions 1.4.6, Vast Structures 1.1.3)
 
 ### Added

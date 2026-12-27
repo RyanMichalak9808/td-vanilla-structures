@@ -9,11 +9,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -122,6 +126,25 @@ public final class UniqueStructures {
     }
 
     /**
+     * Waits until Minecraft has chosen its stronghold positions. Every chunk needs them, and choosing them takes many
+     * terrain lookups, one after another. On a server without a GPU each lookup would wait behind a search's running
+     * tile, which can't be interrupted, and no chunk would generate for minutes.
+     */
+    private static void awaitStrongholds(ServerLevel level) throws InterruptedException {
+        ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
+        for (Holder<StructureSet> set : state.possibleStructureSets()) {
+            if (set.value().placement() instanceof ConcentricRingsStructurePlacement rings
+                    // A wonder's own placement answers with its site, which is what this thread is about to find.
+                    && !(rings instanceof UniquePlacement)) {
+                state.getRingPositionsFor(rings);
+            }
+        }
+        if (Thread.interrupted()) {
+            throw new InterruptedException();
+        }
+    }
+
+    /**
      * Whether this chunk can be answered "no site here" without any search: it is asked for while the spawn area is
      * still loading (it is then recorded, and the searches avoid it), or it was recorded that way earlier.
      */
@@ -213,6 +236,7 @@ public final class UniqueStructures {
             sites.put(def.id(), CompletableFuture.supplyAsync(() -> {
                 try {
                     awaitSpawnGate();
+                    awaitStrongholds(level);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     throw new java.util.concurrent.CancellationException("server stopping");
