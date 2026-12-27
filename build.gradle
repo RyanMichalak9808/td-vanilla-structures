@@ -3,7 +3,18 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 }
 
+// Minecraft 26.3 is the default; -Pmc=26.2 builds the same mods for 26.2 (see mc26.2/README.md) in build/mc26.2.
+def mc = (project.findProperty('mc') ?: '26.3').toString()
+if (!(mc in ['26.3', '26.2'])) throw new GradleException("-Pmc must be 26.3 or 26.2, not ${mc}")
+if (mc == '26.2') {
+    def versions = new Properties()
+    file('mc26.2/gradle.properties').withInputStream { versions.load(it) }
+    versions.each { k, v -> ext.set(k.toString(), v) }
+}
+
 subprojects {
+    if (mc == '26.2') layout.buildDirectory = file('build/mc26.2')
+
     apply plugin: 'net.fabricmc.fabric-loom'
     apply plugin: 'maven-publish'
 
@@ -35,6 +46,8 @@ subprojects {
             expand expandProps
         }
     }
+
+    if (mc == '26.2') apply from: rootProject.file('gradle/mc-26.2.gradle')
 
     tasks.withType(JavaCompile).configureEach {
         it.options.encoding = "UTF-8"

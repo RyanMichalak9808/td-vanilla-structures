@@ -1,5 +1,6 @@
 package io.github.tdmods.core;
 
+import io.github.tdmods.core.mc.McRingPlacement;
 import io.github.tdmods.core.structure.PlannedPiece;
 import io.github.tdmods.core.unique.UniquePlacement;
 import io.github.tdmods.core.guardian.GuardianBossController;
@@ -20,7 +21,7 @@ public final class TdCore implements ModInitializer {
     @Override
     public void onInitialize() {
         Registry.register(BuiltInRegistries.STRUCTURE_PIECE, PlannedPiece.ID, PlannedPiece.TYPE);
-        Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, UniquePlacement.TYPE_ID, UniquePlacement.CODEC);
+        McRingPlacement.register(UniquePlacement.TYPE_ID, UniquePlacement.CODEC);
         GuardianBossController.register();
     }
 }

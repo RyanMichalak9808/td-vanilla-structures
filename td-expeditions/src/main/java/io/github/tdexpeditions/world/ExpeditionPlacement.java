@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.tdexpeditions.Expedition;
 import io.github.tdexpeditions.config.ExpeditionsConfig;
+import io.github.tdmods.core.mc.McPlacementModifier;
 import io.github.tdmods.core.world.TerrainDiffusionDetector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -12,7 +13,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 
 import java.util.function.Consumer;
 
@@ -30,13 +30,25 @@ import java.util.function.Consumer;
  * </ol>
  * The chosen chunk emits its centre; the feature then searches nearby for a site that meets its terrain rules.
  */
-public record ExpeditionPlacement(String expedition, int spacing, int separation, int salt) implements PlacementModifier {
+public final class ExpeditionPlacement extends McPlacementModifier {
     public static final MapCodec<ExpeditionPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.STRING.fieldOf("expedition").forGetter(ExpeditionPlacement::expedition),
-            Codec.intRange(2, 4096).fieldOf("spacing").forGetter(ExpeditionPlacement::spacing),
-            Codec.intRange(0, 4095).fieldOf("separation").forGetter(ExpeditionPlacement::separation),
-            Codec.INT.fieldOf("salt").forGetter(ExpeditionPlacement::salt)
+            Codec.STRING.fieldOf("expedition").forGetter(p -> p.expedition),
+            Codec.intRange(2, 4096).fieldOf("spacing").forGetter(p -> p.spacing),
+            Codec.intRange(0, 4095).fieldOf("separation").forGetter(p -> p.separation),
+            Codec.INT.fieldOf("salt").forGetter(p -> p.salt)
     ).apply(instance, ExpeditionPlacement::new));
+
+    private final String expedition;
+    private final int spacing;
+    private final int separation;
+    private final int salt;
+
+    private ExpeditionPlacement(String expedition, int spacing, int separation, int salt) {
+        this.expedition = expedition;
+        this.spacing = spacing;
+        this.separation = separation;
+        this.salt = salt;
+    }
 
     @Override
     public void modify(PlacementContext context, RandomSource random, BlockPos pos, Consumer<BlockPos> output) {

@@ -1,11 +1,10 @@
 package io.github.tdvaststructures.world;
 
+import io.github.tdmods.core.mc.McFeature;
 import io.github.tdvaststructures.TDVastStructures;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import io.github.tdmods.core.world.TdBiomeTags;
@@ -29,8 +28,7 @@ public final class ModFeatures {
     }
 
     public static void register() {
-        // In 26.3 a feature *type* is just a MapCodec in the FEATURE_TYPE registry.
-        Registry.register(BuiltInRegistries.FEATURE_TYPE, TDVastStructures.id("explorer_camp"), ExplorerCampFeature.CODEC);
+        McFeature.register(TDVastStructures.id("explorer_camp"), new ExplorerCampFeature());
 
         // All Overworld land (td-core's shared #td_core:overworld_land tag), plus any non-water biome the active
         // Overworld biome source can produce (catches Terrain Diffusion's custom biomes even if a pack edits tags).

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import io.github.tdmods.core.build.Palettes;
 import io.github.tdmods.core.build.SiteSurvey;
 import io.github.tdmods.core.build.StructurePlacer3D;
+import io.github.tdmods.core.mc.McFeature;
 import io.github.tdvaststructures.TDVastStructures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
@@ -37,7 +37,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * <p>The camp only generates on dry, sturdy ground whose 7x7 footprint varies by at most
  * {@value #MAX_HEIGHT_VARIATION} blocks, so it never hangs off the steep slopes Terrain Diffusion produces.
  */
-public record ExplorerCampFeature() implements Feature {
+public record ExplorerCampFeature() implements McFeature {
     public static final MapCodec<ExplorerCampFeature> CODEC = MapCodec.unit(ExplorerCampFeature::new);
 
     public static final ResourceKey<LootTable> LOOT_TABLE =

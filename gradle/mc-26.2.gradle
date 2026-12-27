@@ -1,0 +1,85 @@
+// Builds a module for Minecraft 26.2 from the same sources (-Pmc=26.2). See mc26.2/README.md.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def overlay = rootProject.file("mc26.2/${project.name}/java")
+def base = file('src/main/java')
+def merged = layout.buildDirectory.dir('merged/java')
+def replaced = overlay.isDirectory() ? fileTree(overlay).files.collect { overlay.toPath().relativize(it.toPath()).toString().replace('\\', '/') } : []
+
+tasks.register('mergeMc262Sources', Sync) {
+    into merged
+    from(base) {
+        exclude replaced
+        // 26.2 loot functions keep a list of conditions where 26.3 has one optional condition.
+        filter { String line -> line.replace('Optional<Holder<LootItemCondition>>', 'List<LootItemCondition>') }
+    }
+    from overlay
+    filteringCharset = 'UTF-8'
+}
+
+sourceSets.main.java.srcDirs = [merged]
+tasks.named('compileJava') { dependsOn 'mergeMc262Sources' }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'mergeMc262Sources' }
+
+/** Loot: "modifier" (one or a list, keyed "type") was "functions" (a list, keyed "function"); "condition" was "conditions". */
+def loot
+loot = { o ->
+    if (o instanceof List) return o.collect { loot(it) }
+    if (!(o instanceof Map)) return o
+    def out = [:]
+    o.each { k, v ->
+        if (k == 'modifier') {
+            out.functions = (v instanceof List ? v : [v]).collect { m -> def f = loot(m); [function: f.remove('type')] + f }
+        } else if (k == 'condition' && v instanceof Map) {
+            out.conditions = [v].collect { m -> def c = loot(m); [condition: c.remove('type')] + c }
+        } else {
+            out[k] = loot(v)
+        }
+    }
+    out
+}
+
+/** Mob spawns: 26.3 has "count" (a number or a range), 26.2 "minCount" and "maxCount". */
+def spawns = { d ->
+    d.spawn_overrides?.values()?.each { o ->
+        o.spawns.each { s ->
+            def n = s.remove('count')
+            if (n instanceof Map) {
+                if (n.type != null && n.type != 'minecraft:uniform') throw new GradleException("Unknown spawn count: ${n}")
+                s.minCount = n.min_inclusive
+                s.maxCount = n.max_inclusive
+            } else if (n != null) {
+                s.minCount = n
+                s.maxCount = n
+            }
+        }
+    }
+    d
+}
+
+processResources {
+    inputs.file(rootProject.file('gradle/mc-26.2.gradle'))
+    // Features without settings: 26.2 keeps them in configured_feature, with an empty config.
+    eachFile { it.path = it.path.replace('/worldgen/feature/', '/worldgen/configured_feature/') }
+    includeEmptyDirs = false
+    doLast {
+        def convert = { String pattern, Closure c ->
+            fileTree(destinationDir).matching { include pattern }.each { f ->
+                f.setText(JsonOutput.prettyPrint(JsonOutput.toJson(c(new JsonSlurper().parse(f, 'UTF-8')))), 'UTF-8')
+            }
+        }
+        convert('data/*/loot_table/**/*.json', loot)
+        convert('data/*/worldgen/configured_feature/**/*.json') { it + [config: [:]] }
+        convert('**/data/*/worldgen/structure/*.json', spawns)
+        convert('**/data/*/tags/worldgen/biome/**/*.json') { t ->
+            t.values = t.values.findAll { (it instanceof Map ? it.id : it) != 'minecraft:dappled_forest' }
+            t
+        }
+        convert('resourcepacks/*/pack.mcmeta') { p ->
+            p.pack.min_format = 107
+            p.pack.max_format = 107
+            p
+        }
+    }
+}

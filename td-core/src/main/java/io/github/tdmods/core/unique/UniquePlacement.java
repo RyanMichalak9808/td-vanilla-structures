@@ -3,7 +3,7 @@ package io.github.tdmods.core.unique;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.tdmods.core.TdCore;
-import net.minecraft.core.HolderSet;
+import io.github.tdmods.core.mc.McRingPlacement;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -20,7 +20,7 @@ import java.util.List;
  * nothing) because {@code /locate} and exploration maps look concentric-ring placements up by asking the structure
  * state for their ring positions; a mixin answers that question with the resolved chunk.
  */
-public final class UniquePlacement extends ConcentricRingsStructurePlacement {
+public final class UniquePlacement extends McRingPlacement {
     public static final Identifier TYPE_ID = TdCore.id("unique");
     public static final MapCodec<UniquePlacement> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Identifier.CODEC.fieldOf("structure").forGetter(UniquePlacement::structureId)
@@ -29,7 +29,6 @@ public final class UniquePlacement extends ConcentricRingsStructurePlacement {
     private final Identifier structureId;
 
     public UniquePlacement(Identifier structureId) {
-        super(0, 0, 0, HolderSet.empty());
         this.structureId = structureId;
     }
 
@@ -56,8 +55,7 @@ public final class UniquePlacement extends ConcentricRingsStructurePlacement {
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public MapCodec<ConcentricRingsStructurePlacement> codec() {
-        return (MapCodec) CODEC;
+    protected MapCodec<UniquePlacement> ownCodec() {
+        return CODEC;
     }
 }
