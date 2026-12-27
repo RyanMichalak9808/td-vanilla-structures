@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/). All releases target Minecraft 26.3 (Fabric Loader 0.20.1, Fabric API
 0.167.0+26.3, Java 25).
 
+## 2026-12-27: TD Core 1.4.5 – Spawn First (Expeditions 1.4.5, Vast Structures 1.1.2, bundle 1.4.6)
+
+### Fixed
+- **One-Per-World Wonder searches now really wait until the spawn area is loaded.** 1.4.4 had two gaps:
+  - In single player the searches began when the server counted as started, but Minecraft loads the player's spawn
+    chunks after that. They now begin when the first player is in the world. (A dedicated server still begins them
+    once it has started, while nobody is waiting.)
+  - If the spawn point was about 4,500 blocks or more from (0, 0), the first spawn chunk started the searches early
+    and then waited for them. Spawn chunks never wait now. They are remembered (`data/td_core/spawn_chunks.dat`), and
+    the searches do not put a wonder's start in one of them.
+- The 5-minute limit after which searches began anyway, even with spawn still loading, is gone.
+
+### Notes
+- Jars: `releases/1.4.6/` (bundle 1.4.6, Expeditions 1.4.5, Vast Structures 1.1.2; Vast Structures only has the new
+  TD Core inside). 1.4.5 moved to `releases/archived releases/1.4.5/`.
+
 ## 2026-12-25: TD Core 1.4.4 – Quiet Spawn (Expeditions 1.4.4, Vast Structures 1.1.1, bundle 1.4.5)
 
 ### Fixed

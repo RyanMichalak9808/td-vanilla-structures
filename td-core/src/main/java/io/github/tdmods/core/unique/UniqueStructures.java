@@ -7,6 +7,7 @@ import io.github.tdmods.core.world.TerrainDiffusionDetector;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.IntSupplier;
@@ -37,7 +39,8 @@ import java.util.function.Predicate;
  * priority in Turbocharged Terrain Diffusion's inference queue, behind every tile a real chunk needs, so it never holds
  * up world loading. A chunk being generated only waits for the search to pass that chunk's own distance from (0, 0),
  * never for the whole search: the spiral's radius only grows, so once it is past a chunk the site cannot be there.
- * Chunks inside the spiral's starting radius never wait at all.
+ * Chunks inside the spiral's starting radius never wait at all, and the searches only begin once the spawn area is
+ * loaded.
  */
 public final class UniqueStructures {
     private static final Logger LOGGER = LoggerFactory.getLogger("td_core");
@@ -70,7 +73,8 @@ public final class UniqueStructures {
     private static final Identifier AFTER_TERRAIN = Identifier.fromNamespaceAndPath("td_core", "after_terrain");
 
     /** One world's resolution state, keyed by the Overworld's {@link RandomState} (shared by its structure state). */
-    private record WorldState(UniqueWonderRegistry registry, Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites,
+    private record WorldState(UniqueWonderRegistry registry, SpawnChunks spawnChunks,
+                              Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites,
                               Map<Identifier, Integer> minDistances, Map<Identifier, Double> frontier) {
     }
 
@@ -86,29 +90,49 @@ public final class UniqueStructures {
     private static boolean hooked;
 
     /**
-     * Opens once the server has finished preparing the spawn area. New searches wait for it, so their terrain
-     * requests (hundreds on a fresh world) do not share the GPU with the spawn chunks a player is waiting on. Opened
-     * early if a chunk actually needs a search's answer (so nothing can wait on itself), and after
-     * {@link #SPAWN_GATE_TIMEOUT_MINUTES} at the latest.
+     * Opens once the spawn area is loaded: when the first player is in the world in single player (their spawn chunks
+     * load after the server counts as started), when the server has started on a dedicated server. No search runs
+     * before that, so its terrain requests (hundreds on a fresh world) never compete with the spawn chunks. Chunks
+     * generated meanwhile do not wait either, see {@link SpawnChunks}.
      */
-    private static volatile java.util.concurrent.CountDownLatch spawnGate = new java.util.concurrent.CountDownLatch(1);
-    private static final long SPAWN_GATE_TIMEOUT_MINUTES = 5;
+    private static CountDownLatch spawnGate = new CountDownLatch(1);
+    /** Guards {@link #spawnGate}: a chunk is recorded in {@link SpawnChunks} before the gate opens, or not at all. */
+    private static final Object GATE_LOCK = new Object();
 
-    private static void openSpawnGate() {
-        spawnGate.countDown();
+    static void openSpawnGate() {
+        synchronized (GATE_LOCK) {
+            spawnGate.countDown();
+        }
+    }
+
+    static void closeSpawnGate() {
+        synchronized (GATE_LOCK) {
+            if (spawnGate.getCount() == 0) {
+                spawnGate = new CountDownLatch(1);
+            }
+        }
     }
 
     private static void awaitSpawnGate() throws InterruptedException {
-        java.util.concurrent.CountDownLatch gate = spawnGate;
-        if (gate.getCount() == 0) {
-            return;
+        CountDownLatch gate;
+        synchronized (GATE_LOCK) {
+            gate = spawnGate;
         }
-        long started = System.nanoTime();
-        if (!gate.await(SPAWN_GATE_TIMEOUT_MINUTES, java.util.concurrent.TimeUnit.MINUTES)) {
-            LOGGER.info("Wonder site searches start without waiting further for the spawn area");
-        } else {
-            LOGGER.debug("Wonder site search waited {} ms for the spawn area", (System.nanoTime() - started) / 1_000_000);
+        gate.await();
+    }
+
+    /**
+     * Whether this chunk can be answered "no site here" without any search: it is asked for while the spawn area is
+     * still loading (it is then recorded, and the searches avoid it), or it was recorded that way earlier.
+     */
+    static boolean ruledOutBySpawn(SpawnChunks spawnChunks, int chunkX, int chunkZ) {
+        synchronized (GATE_LOCK) {
+            if (spawnGate.getCount() > 0) {
+                spawnChunks.add(chunkX, chunkZ);
+                return true;
+            }
         }
+        return spawnChunks.contains(chunkX, chunkZ);
     }
 
     private UniqueStructures() {
@@ -125,8 +149,12 @@ public final class UniqueStructures {
                 }
             });
             ServerLifecycleEvents.SERVER_STOPPED.register(server -> shutdown());
-            // The spawn area is prepared before the server counts as started.
-            ServerLifecycleEvents.SERVER_STARTED.register(server -> openSpawnGate());
+            ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+                if (server.isDedicatedServer()) {
+                    openSpawnGate();
+                }
+            });
+            ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> openSpawnGate());
         }
     }
 
@@ -135,12 +163,13 @@ public final class UniqueStructures {
     }
 
     private static synchronized void load(ServerLevel level) {
-        if (spawnGate.getCount() == 0 && !level.getServer().isReady()) {
+        if (!level.getServer().isReady()) {
             // A new server (or a world reopened in single player): wait for its spawn area again.
-            spawnGate = new java.util.concurrent.CountDownLatch(1);
+            closeSpawnGate();
         }
         RandomState randomState = level.getChunkSource().randomState();
         UniqueWonderRegistry registry = level.getServer().getDataStorage().computeIfAbsent(UniqueWonderRegistry.TYPE);
+        SpawnChunks spawnChunks = level.getServer().getDataStorage().computeIfAbsent(SpawnChunks.TYPE);
         var generator = level.getChunkSource().getGenerator();
         TerrainSampler terrain = TerrainSampler.of(generator, randomState, level);
         // Turbocharged Terrain Diffusion: screen the thousands of far candidates on its coarse map, and only build real
@@ -189,7 +218,7 @@ public final class UniqueStructures {
                     throw new java.util.concurrent.CancellationException("server stopping");
                 }
                 long started = System.nanoTime();
-                SpiralSearch.SiteRule rule = keepClear(def, registryAccess, seed);
+                SpiralSearch.SiteRule rule = avoidSpawn(keepClear(def, registryAccess, seed), spawnChunks);
                 // Low priority: every tile this search needs waits behind the tiles real chunks need.
                 Optional<BlockPos> site = TerrainDiffusionCompat.lowPriority(() -> SpiralSearch.search(seed, def.id().getPath(),
                         minDistance, coarse, terrain, rule, r -> frontier.put(def.id(), r), maxRadius));
@@ -207,7 +236,7 @@ public final class UniqueStructures {
                 return Optional.empty();
             }));
         }
-        WORLDS.put(randomState, new WorldState(registry, sites, minDistances, frontier));
+        WORLDS.put(randomState, new WorldState(registry, spawnChunks, sites, minDistances, frontier));
     }
 
     /** The definition's rule, also rejecting sites next to a potential start of any {@code keepClearOf} set. */
@@ -224,6 +253,24 @@ public final class UniqueStructures {
                 }
                 return rule.test(terrain, x, z).filter(site -> !NearbyStructureSets.nearPotentialStart(access, seed,
                         def.keepClearOf(), site.getX(), site.getZ(), KEEP_CLEAR_CHUNKS));
+            }
+
+            @Override
+            public boolean screen(TerrainSampler coarse, int x, int z) {
+                return rule.screen(coarse, x, z);
+            }
+        };
+    }
+
+    /** The rule, also rejecting sites in chunks that were already told no site is there while spawn was loading. */
+    static SpiralSearch.SiteRule avoidSpawn(SpiralSearch.SiteRule rule, SpawnChunks spawnChunks) {
+        return new SpiralSearch.SiteRule() {
+            @Override
+            public Optional<BlockPos> test(TerrainSampler terrain, int x, int z) {
+                return rule.test(terrain, x, z).filter(site -> {
+                    ChunkPos chunk = ChunkPos.containing(site);
+                    return !spawnChunks.contains(chunk.x(), chunk.z());
+                });
             }
 
             @Override
@@ -258,7 +305,8 @@ public final class UniqueStructures {
     /**
      * Whether the structure starts in this chunk. Waits, if the search is still running, only until the search has
      * either finished or moved past this chunk (its radius plus the rule's reach); in the second case the site cannot
-     * be here, whatever the search finds later. Deterministic: the answer is the same as waiting for the whole search.
+     * be here, whatever the search finds later. While the spawn area is loading it never waits: the answer is no, and
+     * the search keeps out of that chunk. Either way the answer is the same as waiting for the whole search.
      */
     static boolean startsAt(RandomState randomState, Identifier id, int chunkX, int chunkZ) {
         WorldState world = WORLDS.get(randomState);
@@ -270,8 +318,9 @@ public final class UniqueStructures {
             if (passed(world, id, chunkX, chunkZ)) {
                 return false;
             }
-            // A chunk needs this search's answer: never let it wait on a search that is still waiting for spawn.
-            openSpawnGate();
+            if (ruledOutBySpawn(world.spawnChunks(), chunkX, chunkZ)) {
+                return false;
+            }
             java.util.concurrent.locks.LockSupport.parkNanos(WAIT_POLL_NANOS);
             if (Thread.currentThread().isInterrupted()) {
                 return false;
@@ -292,7 +341,10 @@ public final class UniqueStructures {
         return distance < searched - RULE_REACH;
     }
 
-    /** The resolved site, waiting for the search if it is still running. Empty outside the Overworld. */
+    /**
+     * The resolved site, waiting for the search if it is still running. Empty outside the Overworld, and while the
+     * spawn area is still loading (no search runs then).
+     */
     public static Optional<BlockPos> resolvedSite(RandomState randomState, Identifier id) {
         WorldState world = WORLDS.get(randomState);
         if (world == null) {
@@ -300,7 +352,11 @@ public final class UniqueStructures {
         }
         CompletableFuture<Optional<BlockPos>> site = world.sites().get(id);
         if (site != null && !site.isDone()) {
-            openSpawnGate();
+            synchronized (GATE_LOCK) {
+                if (spawnGate.getCount() > 0) {
+                    return Optional.empty();
+                }
+            }
         }
         return site == null ? Optional.empty() : site.join();
     }
