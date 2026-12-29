@@ -38,6 +38,8 @@ Before bundle 1.3.4 the mods were only released as separate jars.
   space" in `Could not read chunk`). To see which chunks exist, it read one chunk in every 256 x 256 blocks, and with
   Intercooler each read loaded a whole region into memory. It now goes by the names of the region files and opens none.
   A region (512 x 512 blocks) that is only partly generated therefore counts as generated.
+- **No more crash when the server stops during a search** (`EXCEPTION_ACCESS_VIOLATION` in `onnxruntime.dll`). Java could
+  exit while the search's last terrain tile was still on the graphics card. The server now waits for that tile first.
 
 ### Notes
 - The search progress saved by 1.4.12 is kept, and so are all found sites.

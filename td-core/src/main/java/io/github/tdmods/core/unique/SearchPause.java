@@ -41,6 +41,7 @@ final class SearchPause {
     private final Map<Identifier, Search> searches = new ConcurrentHashMap<>();
     private volatile boolean anyChunk;
     private volatile long lastChunk;
+    private volatile boolean stopped;
 
     SearchPause(LongSupplier clock) {
         this.clock = clock;
@@ -91,9 +92,22 @@ final class SearchPause {
         return true;
     }
 
-    /** Returns once this search may run; throws if the thread is interrupted (server shutdown). */
+    /** The server stops: every search ends at its next question about the terrain. */
+    void stop() {
+        stopped = true;
+    }
+
+    private void checkStopped(Identifier id) {
+        if (stopped) {
+            throw new CancellationException("site search for " + id + " stopped");
+        }
+    }
+
+    /** Returns once this search may run; throws if the server is stopping. */
     void awaitTurn(Identifier id) {
+        checkStopped(id);
         while (holds(id)) {
+            checkStopped(id);
             LockSupport.parkNanos(POLL_NANOS);
             if (Thread.currentThread().isInterrupted()) {
                 throw new CancellationException("site search for " + id + " interrupted");

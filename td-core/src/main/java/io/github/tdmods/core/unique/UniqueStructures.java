@@ -176,7 +176,12 @@ public final class UniqueStructures {
             });
             // Minecraft waits for its unfinished chunks before it stops, and a chunk may be waiting for a search. Answer
             // those chunks like the ones made while spawn loads: no site there, and the search keeps out of them.
-            ServerLifecycleEvents.SERVER_STOPPING.register(server -> closeSpawnGate());
+            ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+                closeSpawnGate();
+                synchronized (WORLDS) {
+                    WORLDS.values().forEach(world -> world.pause().stop());
+                }
+            });
             ServerLifecycleEvents.SERVER_STOPPED.register(server -> shutdown());
             ServerLifecycleEvents.SERVER_STARTED.register(server -> {
                 if (server.isDedicatedServer()) {
@@ -396,10 +401,25 @@ public final class UniqueStructures {
         }
     }
 
+    /** How long to wait for the searches' last terrain tile; without a GPU one can take most of a minute. */
+    private static final int STOP_SECONDS = 60;
+
     private static synchronized void shutdown() {
+        synchronized (WORLDS) {
+            WORLDS.values().forEach(world -> world.pause().stop());
+        }
         openSpawnGate();
         WORLDS.clear();
         if (executor != null) {
+            // Let a tile that is being built finish: if Java exits while the AI runtime is still working, it crashes.
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(STOP_SECONDS, java.util.concurrent.TimeUnit.SECONDS)) {
+                    LOGGER.warn("A wonder site search did not stop within {} s", STOP_SECONDS);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             executor.shutdownNow();
             executor = null;
         }
