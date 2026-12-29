@@ -8,9 +8,9 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | You want | Download |
 |---|---|
-| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.13+26.2-26.3.jar`](releases/1.4.13/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.13+26.2-26.3.jar) |
-| **Only Vast Structures** | [`td-vast-structures-1.1.9+26.2-26.3.jar`](releases/1.4.13/26.2-26.3/separate-mods/td-vast-structures-1.1.9+26.2-26.3.jar) |
-| **Only Expeditions** | [`td-expeditions-1.4.12+26.2-26.3.jar`](releases/1.4.13/26.2-26.3/separate-mods/td-expeditions-1.4.12+26.2-26.3.jar) |
+| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.14+26.2-26.3.jar`](releases/1.4.14/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.14+26.2-26.3.jar) |
+| **Only Vast Structures** | [`td-vast-structures-1.1.10+26.2-26.3.jar`](releases/1.4.14/26.2-26.3/separate-mods/td-vast-structures-1.1.10+26.2-26.3.jar) |
+| **Only Expeditions** | [`td-expeditions-1.4.13+26.2-26.3.jar`](releases/1.4.14/26.2-26.3/separate-mods/td-expeditions-1.4.13+26.2-26.3.jar) |
 
 They need Fabric Loader 0.20.1+, Fabric API (0.167.0+26.3, or 0.161.2+26.2 on 26.2) and Java 25. Do not put the combined jar and
 a single-mod jar in `mods` together: they contain the same mods.
@@ -371,7 +371,7 @@ Each wonder generates **at most once per world**. Its site is chosen from the wo
 2. A background search works outward from there until a site meets the wonder's terrain rules. There is no distance cap
    (since 1.4.1): the only distance rule is the minimum, and the search may go as far as the world border.
    - Berk and Atlas are sampled every ~190 blocks along an Archimedean spiral (its radius only ever grows).
-   - The Archive and the Dwarven Kingdom need a sheer cliff, which such samples nearly always miss. With TTD (since
+   - The Archive needs a sheer cliff and the Dwarven Kingdom a steep mountainside, which such samples nearly always miss. With TTD (since
      1.4.12) their search goes area by area, 256 x 256 blocks each, in rings around (0, 0), and looks at every column of
      each area that is not clearly too low or too high.
    - The search leaves out land that an earlier session already generated, where a wonder can't be built any more
@@ -389,7 +389,7 @@ search except for chunks beyond its current search radius.
 | Isle of Berk (`isle_of_berk`) | Deep open ocean: every sampled point of a 110×110 footprint is water at least 22 blocks deep. | 110×110 island, from the ocean floor to Y 135 |
 | Atlas Holding the World (`atlas_monolith`) | An ocean basin or plateau with its surface at Y 62–95, at most 5 blocks of relief over 75×75 (a flooded basin may be at most 20 blocks deep). | 61×76 plinth; 185 blocks tall |
 | Grand Mountain Archive (`grand_mountain_archive`) | A cliff whose foot is at Y ≥ 135, open air in front, and at least 50 blocks of mountain behind the facade. | 32×26 colonnade, 36×44×26 library, reliquary; about 36×90 |
-| Dwarven Kingdom (`dwarven_kingdom`) | A mountain face whose foot is at Y 85–140, open air in front, and at least 65 blocks of mountain behind the gate. | 35×28 gatehouse, 38×56×22 hall, foundry, treasury; about 58×90 |
+| Dwarven Kingdom (`dwarven_kingdom`) | A mountainside of about 35° or steeper, its foot at Y 85–260, with fairly level or falling ground in front. The mod levels the forecourt and builds the slope up into a cliff around the gate. | 35×28 gatehouse, 38×56×22 hall, foundry, treasury; about 58×90 |
 
 All subterranean halls use the same 3-block cave-proof shell as the megastructures.
 

@@ -64,7 +64,7 @@ public final class WonderPlans {
     }
 
     /**
-     * The two wonders carved into cliffs are searched column by column: cliffs that fit are too rare and too narrow for
+     * The two wonders carved into cliffs are searched column by column: spots that fit are too rare and too narrow for
      * samples 200 blocks apart. The other two fit almost anywhere in their kind of terrain.
      */
     static Optional<AreaSearch.AreaRule> areaRule(Wonder wonder) {
@@ -72,6 +72,11 @@ public final class WonderPlans {
             return Optional.empty();
         }
         return Optional.of(new AreaSearch.AreaRule() {
+            @Override
+            public int version() {
+                return wonder == Wonder.DWARVEN_KINGDOM ? 2 : 1; // 2: any steep mountainside, not only sheer cliffs
+            }
+
             @Override
             public boolean screen(TerrainSampler coarse, int minX, int minZ) {
                 int mid = AreaSearch.SIZE / 2, end = AreaSearch.SIZE - 1;

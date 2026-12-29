@@ -34,6 +34,11 @@ public final class AreaSearch {
 
     /** Finds promising columns in one area. */
     public interface AreaRule {
+        /** Goes up when the rule changes: an unfinished search then starts over with the new rule. */
+        default int version() {
+            return 1;
+        }
+
         /** Cheap pre-test on approximate terrain: false only if no column of the area can fit. */
         boolean screen(TerrainSampler coarse, int minX, int minZ);
 

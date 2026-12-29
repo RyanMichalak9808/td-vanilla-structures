@@ -15,6 +15,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -22,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The Dwarven Kingdom of the Deep Mountain: a 35-wide, 28-tall gatehouse carved into a mountain face at Y 85-140,
+ * The Dwarven Kingdom of the Deep Mountain: a 35-wide, 28-tall gatehouse carved into a mountain face at Y 85-260,
  * flanked by two colossal dwarf-king statues, opening onto a 38 x 56 x 22 pillared hall with gilded capitals,
  * lava channels under iron grates and chain lanterns. A foundry side hall opens off the east wall; a throne dais
  * stands at the far end, before the iron doors of the King's Treasury, where Thrain, Iron-Bound Vault Warden,
@@ -31,10 +32,14 @@ import java.util.Optional;
  *
  * <p>Local frame: {@code +z} faces out of the mountain; {@code y = 0} is the walking level at the gate. Widths are
  * symmetric about {@code x = -0.5} (hall) or {@code x = 0} (facade).
+ *
+ * @param pathLength blocks the path from the forecourt runs before it meets the ground
+ * @param pathDrop   how far it climbs over that length (negative when it goes down)
+ * @param crag       whether the mountain is built up into a cliff around the gate; plans saved before that lack it
  */
-public record DwarvenPlan(Header header) implements StructurePlan {
+public record DwarvenPlan(Header header, int pathLength, int pathDrop, boolean crag) implements StructurePlan {
     public static final Identifier TYPE = Wonder.DWARVEN_KINGDOM.identifier();
-    static final int MIN_Y = 85, MAX_Y = 140;
+    static final int MIN_Y = 85, MAX_Y = 260;
     static final int FACADE_HALF = 17, FACADE_TOP = 27, GATE_HALF = 4, GATE_TOP = 13;
     static final int HALL_HALF = 19, HALL_FRONT = -3, HALL_BACK = -58, HALL_TOP = 21;
     static final int TREASURY_FRONT = -60, TREASURY_BACK = -74, TREASURY_HALF = 10, TREASURY_TOP = 9;
@@ -58,9 +63,23 @@ public record DwarvenPlan(Header header) implements StructurePlan {
     // Planning
     // ------------------------------------------------------------------------------------------------
 
+    /** The path of plans saved before the path followed the ground. */
+    private static final int OLD_PATH_LENGTH = 13, OLD_PATH_DROP = -12;
+    private static final int PATH_START = 13, MAX_PATH_LENGTH = 44, MAX_PATH_RISE = 4;
+
     public static Optional<DwarvenPlan> plan(TerrainSampler terrain, int x, int z, long seed) {
         return CliffSite.find(terrain, x, z, terrain.altitude().y(MIN_Y), terrain.altitude().y(MAX_Y), DwarvenPlan::isGoodSite)
-                .map(site -> new DwarvenPlan(new Header(site.origin(), site.facing(), seed)));
+                .map(site -> {
+                    Header header = new Header(site.origin(), site.facing(), seed);
+                    // Down at most one block per step, until the ground comes up to meet the path.
+                    for (int length = OLD_PATH_LENGTH; length <= MAX_PATH_LENGTH; length++) {
+                        int ground = site.local().surface(0, PATH_START + length);
+                        if (ground >= -length) {
+                            return new DwarvenPlan(header, length, Math.min(MAX_PATH_RISE, ground), true);
+                        }
+                    }
+                    return new DwarvenPlan(header, OLD_PATH_LENGTH, OLD_PATH_DROP, true);
+                });
     }
 
     /** Every column of an area where this wonder fits; see {@link CliffSite#scan}. */
@@ -68,8 +87,47 @@ public record DwarvenPlan(Header header) implements StructurePlan {
         return CliffSite.scan(terrain, minX, minZ, terrain.altitude().y(MIN_Y), terrain.altitude().y(MAX_Y), DwarvenPlan::isGoodSite);
     }
 
-    /** Open air in front, a cliff over the gatehouse and at least 65 blocks of mountain behind it. */
+    /** A mountainside to build into. Sites found under the older, stricter rule stay valid, so they are never lost. */
     static boolean isGoodSite(LocalTerrain t) {
+        return isMountainside(t) || isSheerCliff(t);
+    }
+
+    /**
+     * A slope of about 35 degrees or more that rises over the hall and stays that high for its whole depth. The ground
+     * in front only has to be near the gate's level: {@link #buildForecourt} levels it, and {@link #buildCrag} raises
+     * the slope into a cliff around the gate.
+     */
+    private static boolean isMountainside(LocalTerrain t) {
+        // Cheapest, most selective checks first.
+        if (t.surface(0, -12) < 8 || t.surface(0, -24) < 17 || t.surface(0, 6) > 4) {
+            return false;
+        }
+        for (int z = 6; z <= 12; z += 6) {
+            for (int x = -16; x <= 16; x += 16) {
+                // Not lower than the forecourt's foundation reaches with ease.
+                if (t.surface(x, z) > 6 || t.surface(x, z) < -24 || t.liquid(x, z)) {
+                    return false;
+                }
+            }
+        }
+        if (t.surface(0, PATH_START + OLD_PATH_LENGTH) > MAX_PATH_RISE) {
+            return false; // the path would run into a hillside
+        }
+        for (int z = -12; z >= -60; z -= 12) {
+            int required = Math.min(HALL_TOP + 4, -z * 7 / 10);
+            for (int x = -20; x <= 20; x += 20) {
+                // The crag also fills in the flanks, so they may be a little lower.
+                if (t.surface(x, z) < (x == 0 ? required : required - 8) || t.liquid(x, z)) {
+                    return false;
+                }
+            }
+        }
+        return t.surface(0, TREASURY_BACK) >= TREASURY_TOP + 2 && t.surface(FOUNDRY_MAX_X, -30) >= 0
+                && !t.liquid(FOUNDRY_MAX_X, -30);
+    }
+
+    /** The rule until 1.4.13: open air in front, a cliff over the gatehouse and at least 65 blocks of mountain behind it. */
+    private static boolean isSheerCliff(LocalTerrain t) {
         // Cheapest, most selective checks first: a cliff right behind the facade and open ground right in front.
         if (t.surface(0, -12) < FACADE_TOP - 4 || t.surface(0, 6) > 2) {
             return false;
@@ -88,7 +146,8 @@ public record DwarvenPlan(Header header) implements StructurePlan {
     }
 
     public static DwarvenPlan load(Header header, CompoundTag data) {
-        return new DwarvenPlan(header);
+        return new DwarvenPlan(header, data.getIntOr("path_length", OLD_PATH_LENGTH), data.getIntOr("path_drop", OLD_PATH_DROP),
+                data.getBooleanOr("crag", false));
     }
 
     @Override
@@ -98,6 +157,9 @@ public record DwarvenPlan(Header header) implements StructurePlan {
 
     @Override
     public void save(CompoundTag data) {
+        data.putInt("path_length", pathLength);
+        data.putInt("path_drop", pathDrop);
+        data.putBoolean("crag", crag);
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -147,6 +209,9 @@ public record DwarvenPlan(Header header) implements StructurePlan {
 
     @Override
     public void build(StructurePlacer3D p) {
+        if (crag) {
+            buildCrag(p);
+        }
         buildForecourt(p);
         p.encaseAndCarve(-HALL_HALF - 4, -4, TREASURY_BACK - 3, FOUNDRY_MAX_X + 4, HALL_TOP + 3, -1,
                 DwarvenPlan::interior, CLIFF, DEEP);
@@ -161,6 +226,57 @@ public record DwarvenPlan(Header header) implements StructurePlan {
         populate(p);
     }
 
+    /** Blocks the crag's sides fall per block outward, and its front (nearly sheer). */
+    private static final double CRAG_SLOPE = 1.6, CRAG_FRONT_SLOPE = 7;
+
+    /**
+     * Raises the mountainside over the gate and halls wherever it is too low, so that the gate stands in a cliff and no
+     * hall sticks out of a slope. It only adds rock on top of the ground; ground that is high enough stays as it is.
+     */
+    private void buildCrag(StructurePlacer3D p) {
+        for (int x = -HALL_HALF - 24; x <= FOUNDRY_MAX_X + 16; x++) {
+            for (int z = 5; z >= TREASURY_BACK - 14; z--) {
+                if (!p.isColumnWritable(x, z)) {
+                    continue;
+                }
+                int top = cragTop(x, z);
+                if (p.isMeasuring()) {
+                    p.place(x, top, z, CLIFF);
+                    continue;
+                }
+                int ground = p.surfaceY(x, z);
+                if (top <= ground) {
+                    continue;
+                }
+                // Behind the face the crag keeps the ground's own cover (grass, snow, stone).
+                BlockState cover = z <= -2 && p.isSolidTerrain(x, ground - 1, z) ? p.get(x, ground - 1, z) : null;
+                p.fillFoundationDownward(x, ground - 1, z, 24, CLIFF); // through a tree or a pond
+                for (int y = ground; y < top; y++) {
+                    p.place(x, y, z, CLIFF);
+                }
+                if (cover != null) {
+                    p.place(x, top - 1, z, cover);
+                }
+            }
+        }
+    }
+
+    /** Local y of the first free block above the crag: highest over the hall, falling away on every side. */
+    static int cragTop(int x, int z) {
+        double top = Math.max(cragOver(x, z, -HALL_HALF - 4, HALL_HALF + 3, HALL_BACK - 3, FACADE_TOP + 6),
+                Math.max(cragOver(x, z, FOUNDRY_MIN_X, FOUNDRY_MAX_X + 4, FOUNDRY_BACK - 4, FOUNDRY_TOP + 7),
+                        cragOver(x, z, -TREASURY_HALF - 4, TREASURY_HALF + 3, TREASURY_BACK - 4, TREASURY_TOP + 7)));
+        double rough = 1.6 * Math.sin(x * 0.37 + 1) + 1.4 * Math.sin(z * 0.43 + x * 0.19);
+        return (int) Math.round(top + rough);
+    }
+
+    /** One room's part of {@link #cragTop}: {@code height} over its box, which reaches from {@code backZ} to the facade. */
+    private static double cragOver(int x, int z, int minX, int maxX, int backZ, int height) {
+        double dx = Math.max(0, Math.max(minX - x, x - maxX));
+        double behind = Math.max(0, backZ - z);
+        return height - CRAG_SLOPE * Math.hypot(dx, behind) - CRAG_FRONT_SLOPE * Math.max(0, z);
+    }
+
     private void buildForecourt(StructurePlacer3D p) {
         for (int x = -HALL_HALF; x <= HALL_HALF; x++) {
             for (int z = 1; z <= 12; z++) {
@@ -169,7 +285,7 @@ public record DwarvenPlan(Header header) implements StructurePlan {
                 p.fillFoundationDownward(x, -2, z, 40, CLIFF);
             }
         }
-        p.walkway(0, 0, 13, 0, -12, 26, 2, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.DEEPSLATE_BRICK_STAIRS,
+        p.walkway(0, 0, PATH_START, 0, pathDrop, PATH_START + pathLength, 2, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.DEEPSLATE_BRICK_STAIRS,
                 Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(), DEEP, Blocks.LANTERN.defaultBlockState(), 5);
     }
 

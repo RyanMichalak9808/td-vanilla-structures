@@ -109,8 +109,8 @@ final class CliffSite {
     }
 
     /**
-     * One area's heights. Ground outside it counts as whatever suits the column being tested: low in front of the
-     * facade, high behind it. The site rules only ever ask for those two, so a column that fails here fails for real.
+     * One area's heights. Ground outside it counts as whatever suits the column being tested: level with it in front of
+     * the facade, high behind it. That passes every check of the site rules, so a column that fails here fails for real.
      */
     private static final class AreaView implements TerrainSampler {
         private static final int FAR = 10_000;
@@ -154,7 +154,7 @@ final class CliffSite {
                 return height(x, z);
             }
             int front = (x - origin.getX()) * facing.getStepX() + (z - origin.getZ()) * facing.getStepZ();
-            return front > 0 ? -FAR : FAR;
+            return front > 0 ? origin.getY() : FAR;
         }
 
         @Override

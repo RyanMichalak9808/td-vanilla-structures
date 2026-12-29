@@ -255,8 +255,8 @@ public final class UniqueStructures {
             }
             int minDistance = Math.max(0, def.minDistance().getAsInt());
             boolean everyColumn = def.area().isPresent() && coarse != null && TerrainDiffusionCompat.hasTileSurface();
-            // Progress only counts for the same way of searching; the number goes up when that way changes.
-            String method = (everyColumn ? "areas-1/" : "spiral-1/") + minDistance;
+            // Progress only counts for the same way of searching; the number goes up when that way or the rule changes.
+            String method = (everyColumn ? "areas-" + def.area().get().version() : "spiral-1") + "/" + minDistance;
             Optional<SearchProgress.Entry> resume = progress.get(key, method);
             SpiralSearch.Start seeded = SpiralSearch.start(seed, def.id().getPath(), minDistance);
             // Nothing nearer than the search's starting radius is ever tested, so chunks inside it never wait.

@@ -12,6 +12,7 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 | Bundle | Expeditions | Vast Structures | TD Core | Update |
 |---|---|---|---|---|
+| 1.4.14 | 1.4.13 | 1.1.10 | 1.4.13 | Raise the Mountain |
 | 1.4.13 | 1.4.12 | 1.1.9 | 1.4.12 | Light Reading |
 | 1.4.12 | 1.4.11 | 1.1.8 | 1.4.11 | Every Cliff |
 | 1.4.11 | 1.4.10 | 1.1.7 | 1.4.10 | One Jar |
@@ -31,6 +32,25 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 Before bundle 1.3.4 the mods were only released as separate jars.
 
+## 2026-12-29: Bundle 1.4.14 – Raise the Mountain (TD Core 1.4.13, Expeditions 1.4.13, Vast Structures 1.1.10)
+
+### Changed
+- **The Dwarven Kingdom fits in many more places.** It needed a nearly sheer cliff with its foot at Y 85-140. Now a
+  mountainside of about 35 degrees is enough, and its foot may be anywhere from Y 85 to 260 (both at world scale 2).
+- **The mod builds the cliff itself.** It levels the forecourt, and raises the slope with natural-looking rock into a
+  cliff around the gate and over the halls. Ground that is already high enough stays as it is. The gatehouse and
+  the halls are the same.
+- The path from the gate now follows the ground: it runs on until it meets it, instead of always going 12 blocks down.
+
+### Notes
+- Works in existing worlds. If the Dwarven Kingdom has no site yet, its search starts over once from the search's start
+  with the new rules. The other wonders keep their sites and their search progress, and their rules are the same.
+- It still never lands on land that an earlier session generated.
+- Vast Structures itself is unchanged; it only holds the new TD Core.
+- Compiled for both Minecraft versions, but not tested: neither the automated tests nor a world were run.
+- Jars: `releases/1.4.14/26.2-26.3/`. 1.4.13 moved to `releases/archived releases/1.4.13/`.
+- Replace the old jar. Do not keep it next to the new one.
+
 ## 2026-12-29: Bundle 1.4.13 – Light Reading (TD Core 1.4.12, Expeditions 1.4.12, Vast Structures 1.1.9)
 
 ### Fixed
@@ -44,7 +64,7 @@ Before bundle 1.3.4 the mods were only released as separate jars.
 ### Notes
 - The search progress saved by 1.4.12 is kept, and so are all found sites.
 - Compiled for both Minecraft versions, but not tested.
-- Jars: `releases/1.4.13/26.2-26.3/`. 1.4.12 moved to `releases/archived releases/1.4.12/`; do not use it with a large world.
+- Jars: `releases/archived releases/1.4.13/26.2-26.3/`. 1.4.12 moved to `releases/archived releases/1.4.12/`; do not use it with a large world.
 
 ## 2026-12-29: Bundle 1.4.12 – Every Cliff (TD Core 1.4.11, Expeditions 1.4.11, Vast Structures 1.1.8)
 
