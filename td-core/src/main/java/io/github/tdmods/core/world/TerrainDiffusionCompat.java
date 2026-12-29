@@ -30,9 +30,10 @@ public final class TerrainDiffusionCompat {
     private static final MethodHandle END_FAR_LOOKUP;
     private static final MethodHandle CURRENT_SCALE;
     private static final MethodHandle LOW_PRIORITY;
+    private static final MethodHandle TILE_SURFACE;
 
     static {
-        MethodHandle begin = null, end = null, scale = null, low = null;
+        MethodHandle begin = null, end = null, scale = null, low = null, surface = null;
         if (FabricLoader.getInstance().isModLoaded(MOD_ID)) {
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             try {
@@ -52,6 +53,13 @@ public final class TerrainDiffusionCompat {
                 LOGGER.warn("Terrain Diffusion has no low-priority queue; wonder site searches will compete with chunk generation", e);
             }
             try {
+                Class<?> columns = Class.forName("com.github.xandergos.terraindiffusionmc.world.TerrainColumns", false,
+                        TerrainDiffusionCompat.class.getClassLoader());
+                surface = lookup.findStatic(columns, "surfaceY", MethodType.methodType(int.class, int.class, int.class));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                LOGGER.warn("Terrain Diffusion's tiles can't be read directly; cliff wonder searches will only sample them", e);
+            }
+            try {
                 Class<?> manager = Class.forName("com.github.xandergos.terraindiffusionmc.world.WorldScaleManager", false,
                         TerrainDiffusionCompat.class.getClassLoader());
                 scale = lookup.findStatic(manager, "getCurrentScale", MethodType.methodType(int.class));
@@ -63,6 +71,26 @@ public final class TerrainDiffusionCompat {
         END_FAR_LOOKUP = end;
         CURRENT_SCALE = scale;
         LOW_PRIORITY = low;
+        TILE_SURFACE = surface;
+    }
+
+    /** Whether {@link #tileSurface} works in this game. */
+    public static boolean hasTileSurface() {
+        return TILE_SURFACE != null;
+    }
+
+    /**
+     * The ground (or sea floor) height of a column straight from its finished terrain tile, which is built first if
+     * needed. Cheap enough to read a whole tile. It leaves out caves, so confirm with the chunk generator before use.
+     */
+    public static int tileSurface(int x, int z) {
+        try {
+            return (int) TILE_SURFACE.invokeExact(x, z);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
     }
 
     /**

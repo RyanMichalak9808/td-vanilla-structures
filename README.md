@@ -8,9 +8,9 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | You want | Download |
 |---|---|
-| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.11+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.11+26.2-26.3.jar) |
-| **Only Vast Structures** | [`td-vast-structures-1.1.7+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/separate-mods/td-vast-structures-1.1.7+26.2-26.3.jar) |
-| **Only Expeditions** | [`td-expeditions-1.4.10+26.2-26.3.jar`](releases/1.4.11/26.2-26.3/separate-mods/td-expeditions-1.4.10+26.2-26.3.jar) |
+| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.12+26.2-26.3.jar`](releases/1.4.12/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.12+26.2-26.3.jar) |
+| **Only Vast Structures** | [`td-vast-structures-1.1.8+26.2-26.3.jar`](releases/1.4.12/26.2-26.3/separate-mods/td-vast-structures-1.1.8+26.2-26.3.jar) |
+| **Only Expeditions** | [`td-expeditions-1.4.11+26.2-26.3.jar`](releases/1.4.12/26.2-26.3/separate-mods/td-expeditions-1.4.11+26.2-26.3.jar) |
 
 They need Fabric Loader 0.20.1+, Fabric API (0.167.0+26.3, or 0.161.2+26.2 on 26.2) and Java 25. Do not put the combined jar and
 a single-mod jar in `mods` together: they contain the same mods.
@@ -368,9 +368,14 @@ Each wonder generates **at most once per world**. Its site is chosen from the wo
 
 1. A starting angle and a starting radius of at least `minWonderDistanceFromOrigin` (4,500 blocks; plus up to 1,500
    more) are derived from `worldSeed ^ wonderId.hashCode()`.
-2. A background search walks outward along an Archimedean spiral (its radius only ever grows) sampling the terrain
-   every ~190 blocks until a site meets the wonder's terrain rules. There is no distance cap (since 1.4.1): the only
-   distance rule is the minimum, and the search may go as far as the world border.
+2. A background search works outward from there until a site meets the wonder's terrain rules. There is no distance cap
+   (since 1.4.1): the only distance rule is the minimum, and the search may go as far as the world border.
+   - Berk and Atlas are sampled every ~190 blocks along an Archimedean spiral (its radius only ever grows).
+   - The Archive and the Dwarven Kingdom need a sheer cliff, which such samples nearly always miss. With TTD (since
+     1.4.12) their search goes area by area, 256 x 256 blocks each, in rings around (0, 0), and looks at every column of
+     each area that is not clearly too low or too high.
+   - The search leaves out land that an earlier session already generated, where a wonder can't be built any more. Its
+     progress is saved (`data/td_core/search_progress.dat`), so a restart carries on where it stopped (both since 1.4.12).
 3. The site is saved in the world (`data/td_core/unique_wonders.dat`), so it never moves, even if you change the
    config or update the mod later. The search runs once per world.
 
@@ -678,7 +683,7 @@ Everything structural is shared by both mods rather than duplicated:
     `#td_core:overworld_inland` and `#td_core:terrain_diffusion`.
 - **One-per-world structures (`unique/`):**
   - the structure placement `td_core:unique` (`{"type": "td_core:unique", "structure": "<id>"}`);
-  - `SpiralSearch`, the seeded outward site search;
+  - `SpiralSearch` and `AreaSearch`, the seeded outward site searches (samples, and every column);
   - `UniqueStructures`, which resolves sites on a background thread when the Overworld loads;
   - `UniqueWonderRegistry`, the world's saved sites (`data/td_core/unique_wonders.dat`);
   - a mixin, so `/locate` and exploration maps find the resolved site.

@@ -6,6 +6,7 @@ import io.github.tdexpeditions.config.ExpeditionsConfig;
 import io.github.tdmods.core.structure.StructurePlan;
 import io.github.tdmods.core.structure.StructurePlans;
 import io.github.tdmods.core.structure.TerrainSampler;
+import io.github.tdmods.core.unique.AreaSearch;
 import io.github.tdmods.core.unique.SpiralSearch;
 import io.github.tdmods.core.unique.UniqueStructures;
 import io.github.tdmods.core.world.TdAltitude;
@@ -16,6 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Registers the wonders and dispatches planning; also the site rules the one-per-world search uses. */
@@ -61,6 +63,30 @@ public final class WonderPlans {
         };
     }
 
+    /**
+     * The two wonders carved into cliffs are searched column by column: cliffs that fit are too rare and too narrow for
+     * samples 200 blocks apart. The other two fit almost anywhere in their kind of terrain.
+     */
+    static Optional<AreaSearch.AreaRule> areaRule(Wonder wonder) {
+        if (wonder != Wonder.GRAND_MOUNTAIN_ARCHIVE && wonder != Wonder.DWARVEN_KINGDOM) {
+            return Optional.empty();
+        }
+        return Optional.of(new AreaSearch.AreaRule() {
+            @Override
+            public boolean screen(TerrainSampler coarse, int minX, int minZ) {
+                int mid = AreaSearch.SIZE / 2, end = AreaSearch.SIZE - 1;
+                return WonderPlans.screen(wonder, coarse, minX + mid, minZ + mid)
+                        || WonderPlans.screen(wonder, coarse, minX, minZ) || WonderPlans.screen(wonder, coarse, minX + end, minZ)
+                        || WonderPlans.screen(wonder, coarse, minX, minZ + end) || WonderPlans.screen(wonder, coarse, minX + end, minZ + end);
+            }
+
+            @Override
+            public List<int[]> candidates(TerrainSampler surface, int minX, int minZ) {
+                return wonder == Wonder.DWARVEN_KINGDOM ? DwarvenPlan.scan(surface, minX, minZ) : ArchivePlan.scan(surface, minX, minZ);
+            }
+        });
+    }
+
     public static void register() {
         for (Wonder wonder : Wonder.values()) {
             MapCodec<WonderStructure> codec = WonderStructure.codec(wonder);
@@ -85,7 +111,7 @@ public final class WonderPlans {
                             return WonderPlans.screen(wonder, coarse, x, z);
                         }
                     },
-                    TtdStructures.KEEP_CLEAR_OF));
+                    TtdStructures.KEEP_CLEAR_OF, areaRule(wonder)));
         }
         StructurePlans.register(BerkPlan.TYPE, BerkPlan::load);
         StructurePlans.register(AtlasPlan.TYPE, AtlasPlan::load);

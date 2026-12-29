@@ -56,6 +56,34 @@ public interface TerrainSampler {
         return sample(generator, randomState, heightAccessor, TerrainDiffusionCompat.hasFarLookup());
     }
 
+    /**
+     * Heights read straight from Turbocharged Terrain Diffusion's tiles ({@link TerrainDiffusionCompat#tileSurface}), for
+     * looking at every column of an area. Not cached here: the tiles are. Confirm a find with {@link #of} before using it.
+     */
+    static TerrainSampler tiles(TdAltitude altitude) {
+        return new TerrainSampler() {
+            @Override
+            public int surfaceY(int x, int z) {
+                return Math.max(TerrainDiffusionCompat.tileSurface(x, z), TdAltitude.SEA_LEVEL);
+            }
+
+            @Override
+            public boolean isLiquid(int x, int z) {
+                return TerrainDiffusionCompat.tileSurface(x, z) < TdAltitude.SEA_LEVEL;
+            }
+
+            @Override
+            public int floorY(int x, int z) {
+                return TerrainDiffusionCompat.tileSurface(x, z);
+            }
+
+            @Override
+            public TdAltitude altitude() {
+                return altitude;
+            }
+        };
+    }
+
     private static TerrainSampler sample(ChunkGenerator generator, RandomState randomState, LevelHeightAccessor heightAccessor,
                                          boolean farLookup) {
         Map<Long, int[]> cache = new ConcurrentHashMap<>();

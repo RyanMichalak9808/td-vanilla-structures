@@ -46,7 +46,13 @@ public final class SpiralSearch {
         }
     }
 
-    /** The seeded start of one structure's spiral. */
+    /** A yes/no question about a column or area. */
+    @FunctionalInterface
+    public interface ColumnTest {
+        boolean test(int x, int z);
+    }
+
+    /** A point on one structure's spiral: its seeded start, or where a search got to. */
     public record Start(double theta, double radius) {
     }
 
@@ -106,14 +112,19 @@ public final class SpiralSearch {
     public static Optional<BlockPos> search(long worldSeed, String id, int minDistance, TerrainSampler coarse,
                                             TerrainSampler terrain, SiteRule rule, java.util.function.DoubleConsumer progress,
                                             int maxRadius) {
-        Start start = start(worldSeed, id, minDistance);
+        return search(id, start(worldSeed, id, minDistance), coarse, terrain, rule, at -> progress.accept(at.radius()), maxRadius);
+    }
+
+    /** As above, carrying on from any point {@code progress} reported earlier. */
+    public static Optional<BlockPos> search(String id, Start start, TerrainSampler coarse, TerrainSampler terrain, SiteRule rule,
+                                            java.util.function.Consumer<Start> progress, int maxRadius) {
         double b = PITCH / (Math.PI * 2);
         double theta = start.theta();
         double r = start.radius();
         while (r <= maxRadius) {
             int x = (int) Math.round(Math.cos(theta) * r);
             int z = (int) Math.round(Math.sin(theta) * r);
-            progress.accept(r);
+            progress.accept(new Start(theta, r));
             if (Thread.currentThread().isInterrupted()) {
                 throw new java.util.concurrent.CancellationException("site search for " + id + " interrupted");
             }

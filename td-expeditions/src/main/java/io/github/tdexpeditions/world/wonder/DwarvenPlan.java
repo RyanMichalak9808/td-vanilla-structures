@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -60,6 +61,11 @@ public record DwarvenPlan(Header header) implements StructurePlan {
     public static Optional<DwarvenPlan> plan(TerrainSampler terrain, int x, int z, long seed) {
         return CliffSite.find(terrain, x, z, terrain.altitude().y(MIN_Y), terrain.altitude().y(MAX_Y), DwarvenPlan::isGoodSite)
                 .map(site -> new DwarvenPlan(new Header(site.origin(), site.facing(), seed)));
+    }
+
+    /** Every column of an area where this wonder fits; see {@link CliffSite#scan}. */
+    static List<int[]> scan(TerrainSampler terrain, int minX, int minZ) {
+        return CliffSite.scan(terrain, minX, minZ, terrain.altitude().y(MIN_Y), terrain.altitude().y(MAX_Y), DwarvenPlan::isGoodSite);
     }
 
     /** Open air in front, a cliff over the gatehouse and at least 65 blocks of mountain behind it. */

@@ -56,13 +56,13 @@ public final class UniqueStructures {
      * @param id          the structure's id; also the key in the saved registry
      * @param active      whether the structure may exist in this world (config toggles, Terrain Diffusion check)
      * @param minDistance minimum distance of the site from (0, 0), read when the world loads
-     * @param rule        the terrain test each spiral candidate must pass
+     * @param rule        the terrain test each candidate must pass
+     * @param keepClearOf structure sets to keep away from
+     * @param area        if given, and the terrain tiles can be read directly, every column is searched with
+     *                    {@link AreaSearch} instead of sampling along a spiral
      */
     public record Definition(Identifier id, Predicate<ServerLevel> active, IntSupplier minDistance,
-                             SpiralSearch.SiteRule rule, List<Identifier> keepClearOf) {
-        public Definition(Identifier id, Predicate<ServerLevel> active, IntSupplier minDistance, SpiralSearch.SiteRule rule) {
-            this(id, active, minDistance, rule, List.of());
-        }
+                             SpiralSearch.SiteRule rule, List<Identifier> keepClearOf, Optional<AreaSearch.AreaRule> area) {
     }
 
     /**
@@ -81,6 +81,7 @@ public final class UniqueStructures {
     private record WorldState(UniqueWonderRegistry registry, SpawnChunks spawnChunks,
                               Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites,
                               Map<Identifier, Integer> minDistances, Map<Identifier, Double> frontier,
+                              Map<Identifier, Integer> reaches,
                               SearchPause pause) {
     }
 
@@ -205,6 +206,8 @@ public final class UniqueStructures {
         }
         RandomState randomState = level.getChunkSource().randomState();
         UniqueWonderRegistry registry = level.getServer().getDataStorage().computeIfAbsent(UniqueWonderRegistry.TYPE);
+        SearchProgress progress = level.getServer().getDataStorage().computeIfAbsent(SearchProgress.TYPE);
+        ExistingChunks existing = new ExistingChunks(level);
         SpawnChunks spawnChunks = level.getServer().getDataStorage().computeIfAbsent(SpawnChunks.TYPE);
         var generator = level.getChunkSource().getGenerator();
         TerrainSampler terrain = TerrainSampler.of(generator, randomState, level);
@@ -221,6 +224,7 @@ public final class UniqueStructures {
         Map<Identifier, CompletableFuture<Optional<BlockPos>>> sites = new LinkedHashMap<>();
         Map<Identifier, Integer> minDistances = new LinkedHashMap<>();
         Map<Identifier, Double> frontier = new java.util.concurrent.ConcurrentHashMap<>();
+        Map<Identifier, Integer> reaches = new LinkedHashMap<>();
         SearchPause pause = new SearchPause(System::nanoTime);
         if (executor == null) {
             // One thread per structure: a chunk waiting for one search to pass it must not also wait for the others.
@@ -245,8 +249,18 @@ public final class UniqueStructures {
                 continue;
             }
             int minDistance = Math.max(0, def.minDistance().getAsInt());
-            // Nothing nearer than the spiral's seeded starting radius is ever tested, so chunks inside it never wait.
-            minDistances.put(def.id(), (int) SpiralSearch.start(seed, def.id().getPath(), minDistance).radius());
+            boolean everyColumn = def.area().isPresent() && coarse != null && TerrainDiffusionCompat.hasTileSurface();
+            // Progress only counts for the same way of searching; the number goes up when that way changes.
+            String method = (everyColumn ? "areas-1/" : "spiral-1/") + minDistance;
+            Optional<SearchProgress.Entry> resume = progress.get(key, method);
+            SpiralSearch.Start seeded = SpiralSearch.start(seed, def.id().getPath(), minDistance);
+            // Nothing nearer than the search's starting radius is ever tested, so chunks inside it never wait.
+            minDistances.put(def.id(), (int) (everyColumn ? AreaSearch.start(seeded).radius() : seeded.radius()));
+            reaches.put(def.id(), everyColumn ? AreaSearch.REACH : RULE_REACH);
+            resume.ifPresent(e -> {
+                frontier.put(def.id(), e.radius());
+                LOGGER.info("{} site search carries on {} blocks from (0, 0)", key, (int) e.radius());
+            });
             sites.put(def.id(), CompletableFuture.supplyAsync(() -> {
                 try {
                     awaitSpawnGate();
@@ -256,17 +270,40 @@ public final class UniqueStructures {
                     throw new java.util.concurrent.CancellationException("server stopping");
                 }
                 long started = System.nanoTime();
-                SpiralSearch.SiteRule rule = avoidSpawn(keepClear(def, registryAccess, seed), spawnChunks);
+                ProgressLog log = new ProgressLog(key);
+                java.util.function.Consumer<SearchProgress.Entry> reached = e -> {
+                    frontier.put(def.id(), e.radius());
+                    progress.put(key, e);
+                    log.at(e.radius());
+                };
                 // Low priority: every tile this search needs waits behind the tiles real chunks need.
-                Optional<BlockPos> site = TerrainDiffusionCompat.lowPriority(() -> SpiralSearch.search(seed, def.id().getPath(),
-                        minDistance, coarse == null ? null : pause.pausing(def.id(), coarse),
-                        pause.pausing(def.id(), terrain), rule, r -> frontier.put(def.id(), r), maxRadius));
+                Optional<BlockPos> site = TerrainDiffusionCompat.lowPriority(() -> {
+                    if (everyColumn) {
+                        AreaSearch.Position from = resume.map(e -> new AreaSearch.Position((int) Math.round(e.radius() / AreaSearch.SIZE), (int) e.at()))
+                                .orElseGet(() -> AreaSearch.start(seeded));
+                        Predicate<BlockPos> allowed = p -> Math.hypot(p.getX(), p.getZ()) >= minDistance
+                                && !NearbyStructureSets.nearPotentialStart(registryAccess, seed, def.keepClearOf(), p.getX(), p.getZ(), KEEP_CLEAR_CHUNKS)
+                                && !spawnChunks.contains(p.getX() >> 4, p.getZ() >> 4)
+                                && existing.clearAround(p.getX() >> 4, p.getZ() >> 4);
+                        return AreaSearch.search(from, seeded.theta(), pause.pausing(def.id(), coarse),
+                                pause.pausing(def.id(), TerrainSampler.tiles(terrain.altitude())), pause.pausing(def.id(), terrain),
+                                def.area().get(), def.rule(),
+                                // Every site in the area is within the clearance of its middle chunk.
+                                (x, z) -> existing.generated((x + AreaSearch.SIZE / 2) >> 4, (z + AreaSearch.SIZE / 2) >> 4),
+                                allowed, p -> reached.accept(new SearchProgress.Entry(method, p.radius(), p.index())), maxRadius);
+                    }
+                    SpiralSearch.Start from = resume.map(e -> new SpiralSearch.Start(e.at(), e.radius())).orElse(seeded);
+                    return SpiralSearch.search(def.id().getPath(), from, coarse == null ? null : pause.pausing(def.id(), coarse),
+                            pause.pausing(def.id(), terrain), avoidExisting(avoidSpawn(keepClear(def, registryAccess, seed), spawnChunks), existing),
+                            p -> reached.accept(new SearchProgress.Entry(method, p.radius(), p.theta())), maxRadius);
+                });
                 synchronized (GATE_LOCK) {
                     if (spawnGate.getCount() > 0) {
                         // The server is stopping: this chunk may just have been told that no site is there.
                         throw new java.util.concurrent.CancellationException("server stopping");
                     }
                     registry.resolve(key, site);
+                    progress.remove(key);
                 }
                 LOGGER.info("{} site resolved in {} ms: {}", key, (System.nanoTime() - started) / 1_000_000,
                         site.map(BlockPos::toShortString).orElse("no valid site inside the world border"));
@@ -281,7 +318,7 @@ public final class UniqueStructures {
                 return Optional.empty();
             }));
         }
-        WORLDS.put(randomState, new WorldState(registry, spawnChunks, sites, minDistances, frontier, pause));
+        WORLDS.put(randomState, new WorldState(registry, spawnChunks, sites, minDistances, frontier, reaches, pause));
     }
 
     /** The definition's rule, also rejecting sites next to a potential start of any {@code keepClearOf} set. */
@@ -323,6 +360,40 @@ public final class UniqueStructures {
                 return rule.screen(coarse, x, z);
             }
         };
+    }
+
+    /** The rule, also rejecting sites whose surroundings an earlier session already generated. */
+    private static SpiralSearch.SiteRule avoidExisting(SpiralSearch.SiteRule rule, ExistingChunks existing) {
+        return new SpiralSearch.SiteRule() {
+            @Override
+            public Optional<BlockPos> test(TerrainSampler terrain, int x, int z) {
+                return rule.test(terrain, x, z).filter(site -> existing.clearAround(site.getX() >> 4, site.getZ() >> 4));
+            }
+
+            @Override
+            public boolean screen(TerrainSampler coarse, int x, int z) {
+                // A site is at most RULE_REACH from its candidate, which is within the clearance.
+                return !existing.generated(x >> 4, z >> 4) && rule.screen(coarse, x, z);
+            }
+        };
+    }
+
+    /** Says in the log now and then how far a long search has got. */
+    private static final class ProgressLog {
+        private static final long EVERY_NANOS = java.util.concurrent.TimeUnit.MINUTES.toNanos(5);
+        private final String key;
+        private long last = System.nanoTime();
+
+        ProgressLog(String key) {
+            this.key = key;
+        }
+
+        void at(double radius) {
+            if (System.nanoTime() - last >= EVERY_NANOS) {
+                last = System.nanoTime();
+                LOGGER.info("{} site search: nothing up to {} blocks from (0, 0) yet, still looking", key, (int) radius);
+            }
+        }
     }
 
     private static synchronized void shutdown() {
@@ -394,7 +465,7 @@ public final class UniqueStructures {
         double searched = Math.max(world.minDistances().getOrDefault(id, 0), world.frontier().getOrDefault(id, 0.0));
         double distance = Math.hypot(chunkX * 16.0 + 8, chunkZ * 16.0 + 8);
         // A chunk spans up to ~11.3 blocks from its centre; the reach already includes a chunk of slack.
-        return distance < searched - RULE_REACH;
+        return distance < searched - world.reaches().getOrDefault(id, RULE_REACH);
     }
 
     /**

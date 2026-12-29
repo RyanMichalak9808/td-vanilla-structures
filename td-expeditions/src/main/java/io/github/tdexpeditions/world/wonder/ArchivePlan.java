@@ -69,6 +69,11 @@ public record ArchivePlan(Header header) implements StructurePlan {
                 .map(site -> new ArchivePlan(new Header(site.origin(), site.facing(), seed)));
     }
 
+    /** Every column of an area where this wonder fits; see {@link CliffSite#scan}. */
+    static List<int[]> scan(TerrainSampler terrain, int minX, int minZ) {
+        return CliffSite.scan(terrain, minX, minZ, terrain.altitude().y(MIN_Y), terrain.altitude().y(MAX_Y), ArchivePlan::isGoodSite);
+    }
+
     /** Open air in front, a cliff over the facade and at least 50 blocks of mountain rock behind it. */
     static boolean isGoodSite(LocalTerrain t) {
         // Cheapest, most selective checks first: a cliff right behind the facade and open ground right in front.

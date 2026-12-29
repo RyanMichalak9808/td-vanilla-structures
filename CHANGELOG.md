@@ -12,6 +12,7 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 | Bundle | Expeditions | Vast Structures | TD Core | Update |
 |---|---|---|---|---|
+| 1.4.12 | 1.4.11 | 1.1.8 | 1.4.11 | Every Cliff |
 | 1.4.11 | 1.4.10 | 1.1.7 | 1.4.10 | One Jar |
 | 1.4.10 | 1.4.9 | 1.1.6 | 1.4.9 | Clean Stop |
 | 1.4.9 | 1.4.8 | 1.1.5 | 1.4.8 | Chunks First |
@@ -28,6 +29,28 @@ missing for one of them usually belongs to another. No bundle version was skippe
 | 1.3.4 | 1.3.4 | 1.0.4, later 1.0.5 | 1.3.0 | First all-in-one jar |
 
 Before bundle 1.3.4 the mods were only released as separate jars.
+
+## 2026-12-29: Bundle 1.4.12 – Every Cliff (TD Core 1.4.11, Expeditions 1.4.11, Vast Structures 1.1.8)
+
+### Changed
+- **The Grand Mountain Archive and the Dwarven Kingdom look at every column.** Their search built a 256 x 256 terrain tile
+  and then tried 5 to 10 of its 65,536 columns, so it walked past cliffs that fit. It now searches the whole tile, and the
+  tiles cover all land from the search's start outward without gaps. The terrain rules of both wonders are the same.
+  Needs Turbocharged Terrain Diffusion; elsewhere the old search is used.
+- **A search carries on after a restart** instead of starting over, for all four wonders. The progress is in
+  `data/td_core/search_progress.dat`. The log says every 5 minutes how far a search has looked.
+
+### Fixed
+- **No wonder lands on land that an earlier session generated.** Restarting an unfinished search could pick such a site,
+  and the wonder would then never appear, or only partly.
+
+### Notes
+- Works in existing worlds. Wonders that already have a site keep it. Those still being searched for start over once, with
+  the new search.
+- Vast Structures itself is unchanged; it only holds the new TD Core.
+- Compiled for both Minecraft versions, but not tested: neither the automated tests nor a world were run.
+- Jars: `releases/1.4.12/26.2-26.3/`. 1.4.11 moved to `releases/archived releases/1.4.11/`.
+- Replace the old jar. Do not keep it next to the new one.
 
 ## 2026-12-27: Bundle 1.4.11 – One Jar (TD Core 1.4.10, Expeditions 1.4.10, Vast Structures 1.1.7)
 
