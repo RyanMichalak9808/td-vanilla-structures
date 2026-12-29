@@ -8,9 +8,9 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | You want | Download |
 |---|---|
-| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.15+26.2-26.3.jar`](releases/1.4.15/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.15+26.2-26.3.jar) |
-| **Only Vast Structures** | [`td-vast-structures-1.1.11+26.2-26.3.jar`](releases/1.4.15/26.2-26.3/separate-mods/td-vast-structures-1.1.11+26.2-26.3.jar) |
-| **Only Expeditions** | [`td-expeditions-1.4.14+26.2-26.3.jar`](releases/1.4.15/26.2-26.3/separate-mods/td-expeditions-1.4.14+26.2-26.3.jar) |
+| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.16+26.2-26.3.jar`](releases/1.4.16/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.16+26.2-26.3.jar) |
+| **Only Vast Structures** | [`td-vast-structures-1.1.12+26.2-26.3.jar`](releases/1.4.16/26.2-26.3/separate-mods/td-vast-structures-1.1.12+26.2-26.3.jar) |
+| **Only Expeditions** | [`td-expeditions-1.4.15+26.2-26.3.jar`](releases/1.4.16/26.2-26.3/separate-mods/td-expeditions-1.4.15+26.2-26.3.jar) |
 
 They need Fabric Loader 0.20.1+, Fabric API (0.167.0+26.3, or 0.161.2+26.2 on 26.2) and Java 25. Do not put the combined jar and
 a single-mod jar in `mods` together: they contain the same mods.
@@ -465,7 +465,7 @@ speed, and wear enchanted gear that never drops (drop chance 0). A boss is tagge
 All four fights share one power level. For a player in full Protection IV netherite with a Sharpness V netherite sword, on
 Hard: about **80 critical hits** for a boss and **15** for an armored guard. A boss takes about **2.5 hearts** per hit, a
 guard about 1.7 in melee and 1.25 with a bow or thrown trident. Bosses other than Thrain are undead, so Smite works better.
-Guardians saved by an older version get their new values when their chunk loads.
+Guardians and goons never attack villagers. Guardians saved by an older version get their new values when their chunk loads.
 
 Every 20 ticks, each loaded boss is checked. It calls a wave when all of these hold:
 - it targets a living, non-creative player within 32 blocks;

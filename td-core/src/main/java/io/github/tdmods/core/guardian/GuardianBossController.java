@@ -103,6 +103,10 @@ public final class GuardianBossController {
         return Optional.empty();
     }
 
+    public static boolean isGuardianOrGoon(Entity entity) {
+        return entity.entityTags().contains(GUARDIAN_TAG) || entity.entityTags().contains(GOON_TAG);
+    }
+
     public static int wavesCalled(Entity entity) {
         for (String tag : entity.entityTags()) {
             if (tag.startsWith(WAVES_TAG_PREFIX)) {

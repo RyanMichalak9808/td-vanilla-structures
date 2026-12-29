@@ -3,7 +3,8 @@
   "package": "io.github.tdmods.core.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ChunkGeneratorStructureStateMixin"
+    "ChunkGeneratorStructureStateMixin",
+    "MobMixin"
   ],
   "injectors": {
     "defaultRequire": 1

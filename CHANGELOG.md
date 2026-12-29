@@ -12,6 +12,7 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 | Bundle | Expeditions | Vast Structures | TD Core | Update |
 |---|---|---|---|---|
+| 1.4.16 | 1.4.15 | 1.1.12 | 1.4.15 | Safe Smiths |
 | 1.4.15 | 1.4.14 | 1.1.11 | 1.4.14 | Outside the Vault |
 | 1.4.14 | 1.4.13 | 1.1.10 | 1.4.13 | Raise the Mountain |
 | 1.4.13 | 1.4.12 | 1.1.9 | 1.4.12 | Light Reading |
@@ -33,6 +34,16 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 Before bundle 1.3.4 the mods were only released as separate jars.
 
+## 2026-12-29: Bundle 1.4.16 – Safe Smiths (TD Core 1.4.15, Expeditions 1.4.15, Vast Structures 1.1.12)
+
+### Fixed
+- **Wonder guardians and their goons no longer attack villagers.** With 1.4.15 the Forge-Guards stood close enough to the
+  Dwarven Kingdom's foundry to go after its smiths. The same goes for the villagers of the other wonders.
+
+### Notes
+- Everything from 1.4.15 is in here, for existing worlds too.
+- Jars: `releases/1.4.16/26.2-26.3/`. 1.4.15 moved to `releases/archived releases/1.4.15/`.
+
 ## 2026-12-29: Bundle 1.4.15 – Outside the Vault (TD Core 1.4.14, Expeditions 1.4.14, Vast Structures 1.1.11)
 
 ### Changed
@@ -52,7 +63,7 @@ Before bundle 1.3.4 the mods were only released as separate jars.
 - **Works in existing worlds.** Guardians that are already there get the new values when their chunk loads, and the
   Dwarven Kingdom's move out of the treasury. Goons that were already called stay as they are.
 - The Breezes and the Rune-Keeper wear no armor and are unchanged.
-- Jars: `releases/1.4.15/26.2-26.3/`. 1.4.14 moved to `releases/archived releases/1.4.14/`.
+- Jars: `releases/archived releases/1.4.15/26.2-26.3/`. 1.4.14 moved to `releases/archived releases/1.4.14/`.
 - Replace the old jar. Do not keep it next to the new one.
 
 ## 2026-12-29: Bundle 1.4.14 – Raise the Mountain (TD Core 1.4.13, Expeditions 1.4.13, Vast Structures 1.1.10)
