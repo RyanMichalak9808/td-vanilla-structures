@@ -8,9 +8,9 @@ newer) worth exploring. Other Terrain Diffusion builds for 26.3 still work, with
 
 | You want | Download |
 |---|---|
-| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.14+26.2-26.3.jar`](releases/1.4.14/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.14+26.2-26.3.jar) |
-| **Only Vast Structures** | [`td-vast-structures-1.1.10+26.2-26.3.jar`](releases/1.4.14/26.2-26.3/separate-mods/td-vast-structures-1.1.10+26.2-26.3.jar) |
-| **Only Expeditions** | [`td-expeditions-1.4.13+26.2-26.3.jar`](releases/1.4.14/26.2-26.3/separate-mods/td-expeditions-1.4.13+26.2-26.3.jar) |
+| **Both mods in one jar** | [`Vast Structures + Expeditions-1.4.15+26.2-26.3.jar`](releases/1.4.15/26.2-26.3/Vast%20Structures%20+%20Expeditions-1.4.15+26.2-26.3.jar) |
+| **Only Vast Structures** | [`td-vast-structures-1.1.11+26.2-26.3.jar`](releases/1.4.15/26.2-26.3/separate-mods/td-vast-structures-1.1.11+26.2-26.3.jar) |
+| **Only Expeditions** | [`td-expeditions-1.4.14+26.2-26.3.jar`](releases/1.4.15/26.2-26.3/separate-mods/td-expeditions-1.4.14+26.2-26.3.jar) |
 
 They need Fabric Loader 0.20.1+, Fabric API (0.167.0+26.3, or 0.161.2+26.2 on 26.2) and Java 25. Do not put the combined jar and
 a single-mod jar in `mods` together: they contain the same mods.
@@ -403,9 +403,9 @@ Y 135, with a grassy plateau around them.
 - A Great Hall carved into the saddle between the crags, behind dragon totems, with ram totems at the top of the
   harbor stair. Inside: spruce pillars, a fire pit, long tables, banners, the Chieftain's dais and throne, and the
   vault behind it.
-- **Boss:** *Draugr Jarl Skallagrim* (Drowned, 260 HP, knockback resistance 0.85, Protection IV diamond armor,
-  Impaling V + Channeling trident). **Guards:** 5 *Berserker Draugr* (Husks and Drowned, 80 HP, Protection III
-  diamond armor, Sharpness IV diamond swords or Impaling tridents). **Waves:** *Drowned Shield-Maidens*, *Drowned
+- **Boss:** *Draugr Jarl Skallagrim* (Drowned, 285 HP, knockback resistance 0.85, Protection II diamond armor,
+  Sharpness XXIV + Channeling trident). **Guards:** 5 *Berserker Draugr* (Husks and Drowned, 78 HP, diamond
+  armor, Sharpness IV diamond swords or Sharpness IX tridents). **Waves:** *Drowned Shield-Maidens*, *Drowned
   Spear-Throwers* and *Draugr Husks*.
 
 #### Atlas Holding the World (`td_expeditions:atlas_monolith`)
@@ -419,9 +419,9 @@ The world rests across his broad, flat shoulders where his spine curves up to me
   spiral that leans forward with his spine up the bent torso to the shoulders, a ramp along the right upper arm, a ladder up the forearm, and a tunnel through
   the palm into the **Celestial Core Vault** at the heart of the sphere (Y +146): a starfield of sea lanterns, gold
   rings and a lodestone.
-- **Boss:** *Aethelon, Warden of the Sphere* (Wither Skeleton, 280 HP, knockback resistance 0.90, Protection IV
+- **Boss:** *Aethelon, Warden of the Sphere* (Wither Skeleton, 260 HP, knockback resistance 0.90, Protection II
   netherite armor, Sharpness V + Knockback II netherite sword). **Guards:** 4 *Sky-Pillar Sentinels* (2 Strays with
-  Power III + Punch II bows on the plinth, 2 Breezes inside, 75 HP). **Waves:** *Gale-Bound Acolytes* (Breezes and
+  Power X + Punch II bows on the plinth, 78 HP, and 2 Breezes inside, 75 HP). **Waves:** *Gale-Bound Acolytes* (Breezes and
   armored Skeletons with Punch I bows).
 
 #### Grand Mountain Archive (`td_expeditions:grand_mountain_archive`)
@@ -434,9 +434,9 @@ A colonnade carved into a high cliff, opening into a mega-library dug deep into 
   enchanting atrium at the center with enough shelves for level 30.
 - **Hidden reliquary:** at the back, a lectern holds *The Archivist's Key*. Turning its page toggles a copper bulb in
   the wall, whose comparator opens the iron door to the reliquary; turning back closes it.
-- **Boss:** *The Blind Archivist* (Stray, 220 HP, knockback resistance 0.80, Protection IV netherite and diamond
-  armor, Power V + Punch II + Flame bow, Slowness arrows). **Guards:** 5 *Silence-Bound Sentinels* (Strays with
-  Slowness arrows and Wither Skeletons with Sharpness IV diamond swords, 75 HP). **Waves:** *Ink-Bound Sentinels*
+- **Boss:** *The Blind Archivist* (Stray, 270 HP, knockback resistance 0.80, Protection II netherite and diamond
+  armor, Power XX + Punch II + Flame bow, Slowness arrows). **Guards:** 5 *Silence-Bound Sentinels* (Strays with
+  Power X bows and Slowness arrows, and Wither Skeletons with Sharpness IV diamond swords, 78 HP). **Waves:** *Ink-Bound Sentinels*
   (armored Strays) and *Ink-Bound Vexes*.
 
 #### Dwarven Kingdom of the Deep Mountain (`td_expeditions:dwarven_kingdom`)
@@ -450,15 +450,22 @@ A colonnade carved into a high cliff, opening into a mega-library dug deep into 
   smelter, worked by a toolsmith, an armorer and a weaponsmith.
 - **King's Treasury:** behind iron doors (with a button on each side), mounds of gold, emerald and raw-gold blocks,
   diamond-block veins in the walls, and the treasury chest.
-- **Boss:** *Thrain, Iron-Bound Vault Warden* (Vindicator, 250 HP, knockback resistance 0.85, Protection IV netherite
-  armor, Sharpness V netherite axe). **Guards:** 4 *Royal Forge-Guards* (Vindicators, 80 HP, Protection III diamond
+- **Boss:** *Thrain, Iron-Bound Vault Warden* (Vindicator, 260 HP, knockback resistance 0.85, Protection II netherite
+  armor, Sharpness V netherite axe). **Guards:** 4 *Royal Forge-Guards* (Vindicators, 78 HP, diamond
   armor, Sharpness IV diamond axes) and a *Rune-Keeper of the Deep* (Evoker). **Waves:** *Deep-Mine Thralls* (armored
   Vindicators with iron axes, Wither Skeletons with iron pickaxes).
+  They guard the treasury from the hall: Thrain and the Rune-Keeper on the throne dais before its doors, two guards at
+  the foot of the dais and two halfway down the hall. Nobody stands inside the treasury.
 
 #### Bosses and waves
 Bosses and guards are persistent, show their names, have boosted health, damage, armor, knockback resistance and
 speed, and wear enchanted gear that never drops (drop chance 0). A boss is tagged `td_boss:<wonder>` and guards
 `td_elite:<wonder>`; both carry `td_guardian`.
+
+All four fights share one power level. For a player in full Protection IV netherite with a Sharpness V netherite sword, on
+Hard: about **80 critical hits** for a boss and **15** for an armored guard. A boss takes about **2.5 hearts** per hit, a
+guard about 1.7 in melee and 1.25 with a bow or thrown trident. Bosses other than Thrain are undead, so Smite works better.
+Guardians saved by an older version get their new values when their chunk loads.
 
 Every 20 ticks, each loaded boss is checked. It calls a wave when all of these hold:
 - it targets a living, non-creative player within 32 blocks;
@@ -468,7 +475,7 @@ Every 20 ticks, each loaded boss is checked. It calls a wave when all of these h
 - `bossSummonWaves` is on.
 
 A wave strikes harmless lightning on the boss, bursts soul-fire particles, plays the evoker's summoning sound, and
-spawns **4–6 goons** (35–45 HP, iron or chain armor, iron or diamond weapons, drop chance 0, tagged `td_goon`) around
+spawns **3–4 goons** (35–45 HP, iron or chain armor, iron or diamond weapons, drop chance 0, tagged `td_goon`) around
 it. The number of waves called is stored on the boss, so it carries over a save and reload.
 
 #### Title artifacts and vault loot
@@ -740,7 +747,7 @@ Fabric Loader only loads the one that matches the game.
   - anvils keep above-maximum levels (Mending II, Unbreaking IV, ...) but never raise a level past the vanilla
     maximum;
   - every other chest gains its clue pool;
-  - bosses have their specified health and knockback resistance, goons stay within 35–45 HP, and waves follow the
+  - every boss takes 80 critical hits and every armored guard 15, bosses have their specified knockback resistance, goons stay within 35–45 HP, and waves follow the
     75/50/25% thresholds.
 
 To dump the generated structures for review:

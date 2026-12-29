@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 
 /**
- * Makes guardian bosses summon reinforcements. A boss tagged {@code td_boss:<wonder_id>} calls a wave of 4–6 goons
+ * Makes guardian bosses summon reinforcements. A boss tagged {@code td_boss:<wonder_id>} calls a wave of 3–4 goons
  * (tagged {@code td_goon}) when all of these hold:
  * <ul>
  *   <li>waves are enabled ({@link #setWavesEnabled});</li>
@@ -45,7 +45,13 @@ public final class GuardianBossController {
     public static final String GUARDIAN_TAG = "td_guardian";
     public static final String GOON_TAG = "td_goon";
     public static final String WAVES_TAG_PREFIX = "td_waves:";
+    /**
+     * On every mob a {@link GuardianSpec} was applied to. The number goes up when the specs change, so that a mod can find
+     * the guardians saved by an older version.
+     */
+    public static final String SPEC_TAG = "td_spec:2";
     public static final int TARGET_RANGE = 32;
+    public static final int MIN_WAVE = 3, MAX_WAVE = 4;
     public static final int MAX_NEARBY_GOONS = 8;
     public static final int COOLDOWN = 240;
     public static final int CHECK_INTERVAL = 20;
@@ -154,10 +160,10 @@ public final class GuardianBossController {
         LAST_WAVE.put(boss.getUUID(), now);
         boss.removeTag(WAVES_TAG_PREFIX + waves);
         boss.addTag(WAVES_TAG_PREFIX + (waves + 1));
-        summonWave(level, boss, player, wonder, goons, Math.min(6, MAX_NEARBY_GOONS - nearbyGoons));
+        summonWave(level, boss, player, wonder, goons, Math.min(MAX_WAVE, MAX_NEARBY_GOONS - nearbyGoons));
     }
 
-    /** Spawns one wave of 4–6 goons (fewer if the area is nearly full) around the boss. */
+    /** Spawns one wave of 3–4 goons (fewer if the area is nearly full) around the boss. */
     public static int summonWave(ServerLevel level, Mob boss, LivingEntity target, String wonder, List<GuardianSpec> goons, int cap) {
         RandomSource random = boss.getRandom();
         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
@@ -170,7 +176,7 @@ public final class GuardianBossController {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, boss.getX(), boss.getY() + 1, boss.getZ(), 30, 2.0, 1.0, 2.0, 0.02);
         level.playSound(null, boss.blockPosition(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 2.0F, 0.7F);
 
-        int count = Math.min(cap, 4 + random.nextInt(3));
+        int count = Math.min(cap, MIN_WAVE + random.nextInt(MAX_WAVE - MIN_WAVE + 1));
         int spawned = 0;
         for (int i = 0; i < count; i++) {
             GuardianSpec spec = goons.get(random.nextInt(goons.size()));

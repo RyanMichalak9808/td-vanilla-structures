@@ -12,6 +12,7 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 | Bundle | Expeditions | Vast Structures | TD Core | Update |
 |---|---|---|---|---|
+| 1.4.15 | 1.4.14 | 1.1.11 | 1.4.14 | Outside the Vault |
 | 1.4.14 | 1.4.13 | 1.1.10 | 1.4.13 | Raise the Mountain |
 | 1.4.13 | 1.4.12 | 1.1.9 | 1.4.12 | Light Reading |
 | 1.4.12 | 1.4.11 | 1.1.8 | 1.4.11 | Every Cliff |
@@ -32,6 +33,28 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 Before bundle 1.3.4 the mods were only released as separate jars.
 
+## 2026-12-29: Bundle 1.4.15 – Outside the Vault (TD Core 1.4.14, Expeditions 1.4.14, Vast Structures 1.1.11)
+
+### Changed
+- **The Dwarven Kingdom's treasury is guarded from the outside.** Thrain and the Rune-Keeper stand on the throne dais
+  before its doors, two Royal Forge-Guards at the foot of the dais and two halfway down the hall. The pairs stand far
+  enough apart to be fought one after the other, and all of them are now slower than a sprinting player.
+- **All four wonder fights can be won, at one power level.** For a player in full Protection IV netherite with a
+  Sharpness V netherite sword, on Hard: 80 critical hits for each boss (Thrain took about 230) and 15 for each armored
+  guard (a Forge-Guard took 38). A boss takes about 2.5 hearts per hit, a guard about 1.7 in melee and 1.25 from range.
+- The Blind Archivist and Jarl Skallagrim's thrown trident now hit harder: both did under 1 heart per hit.
+- A boss calls 3-4 goons per wave instead of 4-6, still three times.
+
+### Fixed
+- Draugr could spawn as babies, or as vanilla "leader" zombies with up to four times their health.
+
+### Notes
+- **Works in existing worlds.** Guardians that are already there get the new values when their chunk loads, and the
+  Dwarven Kingdom's move out of the treasury. Goons that were already called stay as they are.
+- The Breezes and the Rune-Keeper wear no armor and are unchanged.
+- Jars: `releases/1.4.15/26.2-26.3/`. 1.4.14 moved to `releases/archived releases/1.4.14/`.
+- Replace the old jar. Do not keep it next to the new one.
+
 ## 2026-12-29: Bundle 1.4.14 – Raise the Mountain (TD Core 1.4.13, Expeditions 1.4.13, Vast Structures 1.1.10)
 
 ### Changed
@@ -48,7 +71,7 @@ Before bundle 1.3.4 the mods were only released as separate jars.
 - It still never lands on land that an earlier session generated.
 - Vast Structures itself is unchanged; it only holds the new TD Core.
 - Compiled for both Minecraft versions, but not tested: neither the automated tests nor a world were run.
-- Jars: `releases/1.4.14/26.2-26.3/`. 1.4.13 moved to `releases/archived releases/1.4.13/`.
+- Jars: `releases/archived releases/1.4.14/26.2-26.3/`. 1.4.13 moved to `releases/archived releases/1.4.13/`.
 - Replace the old jar. Do not keep it next to the new one.
 
 ## 2026-12-29: Bundle 1.4.13 – Light Reading (TD Core 1.4.12, Expeditions 1.4.12, Vast Structures 1.1.9)

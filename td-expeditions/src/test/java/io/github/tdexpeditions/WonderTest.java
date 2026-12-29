@@ -17,6 +17,10 @@ import io.github.tdmods.core.structure.TerrainSampler;
 import io.github.tdmods.core.unique.SpiralSearch;
 import io.github.tdmods.core.unique.UniqueWonderRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -512,10 +516,8 @@ class WonderTest {
                 io.github.tdexpeditions.world.wonder.WonderGuardians.AETHELON,
                 io.github.tdexpeditions.world.wonder.WonderGuardians.BLIND_ARCHIVIST,
                 io.github.tdexpeditions.world.wonder.WonderGuardians.THRAIN);
-        double[] health = {260, 280, 220, 250};
         double[] knockback = {0.85, 0.90, 0.80, 0.85};
         for (int i = 0; i < bosses.size(); i++) {
-            assertEquals(health[i], bosses.get(i).maxHealth());
             assertEquals(knockback[i], bosses.get(i).knockbackResistance());
             assertFalse(bosses.get(i).gear().isEmpty());
         }
@@ -526,5 +528,74 @@ class WonderTest {
                 assertTrue(goon.maxHealth() >= 35 && goon.maxHealth() <= 45, goon.name() + " health " + goon.maxHealth());
             }
         }
+    }
+
+    @Test
+    void everyWonderFightHasTheSamePowerLevel() {
+        var placed = io.github.tdexpeditions.world.wonder.WonderGuardians.PLACED;
+        assertEquals(Wonder.values().length, placed.size());
+        for (var specs : placed.values()) {
+            for (int i = 0; i < specs.size(); i++) {
+                var spec = specs.get(i);
+                if (spec.gear().isEmpty()) {
+                    continue; // the unarmored casters (breezes and the Rune-Keeper)
+                }
+                assertEquals(i == 0 ? 80 : 15, critsToKill(spec), spec.name());
+                boolean ranged = spec.gear().get(EquipmentSlot.MAINHAND).item() == Items.BOW
+                        || spec.gear().get(EquipmentSlot.MAINHAND).item() == Items.TRIDENT;
+                assertEquals(i == 0 ? 2.5 : ranged ? 1.25 : 1.7, heartsPerHit(spec), i == 0 ? 0.2 : 0.1, spec.name());
+            }
+        }
+    }
+
+    /** Critical hits a Sharpness V netherite sword needs: 8 x 1.5, plus 3 for the enchantment. */
+    static int critsToKill(io.github.tdmods.core.guardian.GuardianSpec spec) {
+        double armor = spec.armor(), toughness = 0;
+        int protection = 0;
+        for (var e : spec.gear().entrySet()) {
+            if (e.getKey() == EquipmentSlot.MAINHAND || e.getKey() == EquipmentSlot.OFFHAND) {
+                continue;
+            }
+            armor += items().get(e.getValue().item())[0];
+            toughness += items().get(e.getValue().item())[1];
+            protection += level(e.getValue(), Enchantments.PROTECTION);
+        }
+        return (int) Math.ceil(spec.maxHealth() / afterArmor(8 * 1.5 + 3, armor, toughness, protection));
+    }
+
+    /** Hearts a player in full Protection IV netherite loses per hit on Hard, where mobs deal half as much again. */
+    static double heartsPerHit(io.github.tdmods.core.guardian.GuardianSpec spec) {
+        var weapon = spec.gear().get(EquipmentSlot.MAINHAND);
+        int sharpness = level(weapon, Enchantments.SHARPNESS), power = level(weapon, Enchantments.POWER);
+        double enchanted = sharpness + power > 0 ? 0.5 * (sharpness + power) + 0.5 : 0;
+        double damage;
+        if (weapon.item() == Items.BOW) {
+            damage = Math.ceil((2 + 0.11 * 3 + enchanted) * 1.6); // an arrow's base damage on Hard, times its speed
+        } else if (weapon.item() == Items.TRIDENT) {
+            damage = 8 + enchanted;
+        } else {
+            damage = spec.attackDamage() + items().get(weapon.item())[0] + enchanted;
+        }
+        return afterArmor(damage * 1.5, 20, 12, 16) / 2;
+    }
+
+    private static double afterArmor(double damage, double armor, double toughness, int protection) {
+        double effective = Math.clamp(armor - damage / (2 + toughness / 4), armor * 0.2, 20);
+        return damage * (1 - effective / 25) * (1 - Math.min(20, protection) / 25.0);
+    }
+
+    private static int level(io.github.tdmods.core.guardian.GuardianSpec.Gear gear, Object enchantment) {
+        return gear.enchantments().stream().filter(e -> e.enchantment() == enchantment).mapToInt(e -> e.level()).sum();
+    }
+
+    /** Vanilla armor points and toughness, or a weapon's added damage (item components are not bound in unit tests). */
+    private static java.util.Map<Item, double[]> items() {
+        return java.util.Map.ofEntries(
+            java.util.Map.entry(Items.NETHERITE_HELMET, new double[]{3, 3}), java.util.Map.entry(Items.NETHERITE_CHESTPLATE, new double[]{8, 3}),
+            java.util.Map.entry(Items.NETHERITE_LEGGINGS, new double[]{6, 3}), java.util.Map.entry(Items.NETHERITE_BOOTS, new double[]{3, 3}),
+            java.util.Map.entry(Items.DIAMOND_HELMET, new double[]{3, 2}), java.util.Map.entry(Items.DIAMOND_CHESTPLATE, new double[]{8, 2}),
+            java.util.Map.entry(Items.DIAMOND_LEGGINGS, new double[]{6, 2}), java.util.Map.entry(Items.DIAMOND_BOOTS, new double[]{3, 2}),
+            java.util.Map.entry(Items.NETHERITE_AXE, new double[]{9}), java.util.Map.entry(Items.DIAMOND_AXE, new double[]{8}),
+            java.util.Map.entry(Items.NETHERITE_SWORD, new double[]{7}), java.util.Map.entry(Items.DIAMOND_SWORD, new double[]{6}));
     }
 }

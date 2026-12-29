@@ -26,9 +26,9 @@ import java.util.Optional;
  * The Dwarven Kingdom of the Deep Mountain: a 35-wide, 28-tall gatehouse carved into a mountain face at Y 85-260,
  * flanked by two colossal dwarf-king statues, opening onto a 38 x 56 x 22 pillared hall with gilded capitals,
  * lava channels under iron grates and chain lanterns. A foundry side hall opens off the east wall; a throne dais
- * stands at the far end, before the iron doors of the King's Treasury, where Thrain, Iron-Bound Vault Warden,
- * four Royal Forge-Guards and a Rune-Keeper evoker guard mounds of gold, emerald and raw gold, diamond veins and the
- * {@code dwarven_treasury} chest.
+ * stands at the far end, before the iron doors of the King's Treasury with its mounds of gold, emerald and raw gold,
+ * diamond veins and the {@code dwarven_treasury} chest. Thrain, Iron-Bound Vault Warden, four Royal Forge-Guards and a
+ * Rune-Keeper evoker guard it from the hall, where there is room to back off; nobody stands inside.
  *
  * <p>Local frame: {@code +z} faces out of the mountain; {@code y = 0} is the walking level at the gate. Widths are
  * symmetric about {@code x = -0.5} (hall) or {@code x = 0} (facade).
@@ -47,6 +47,13 @@ public record DwarvenPlan(Header header, int pathLength, int pathDrop, boolean c
     static final int[] PILLAR_X = {-11, 10};
     static final int[] PILLAR_Z = {-10, -18, -26, -34, -42, -50};
     static final int[] LAVA_X = {-6, 5};
+    /**
+     * Where the guardians stand (local x, y, z): Thrain and the Rune-Keeper on the throne dais before the treasury doors,
+     * two guards at its foot and two halfway down the hall. The pairs are farther apart than a guard notices a player or
+     * calls for help, so they can be fought one after the other.
+     */
+    static final int[] THRAIN_POST = {-1, 2, -52}, KEEPER_POST = {3, 2, -53};
+    static final int[][] GUARD_POSTS = {{-4, 0, -24}, {3, 0, -24}, {-4, 0, -47}, {3, 0, -47}};
 
     static final BlockPalette DEEP = BlockPalette.builder()
             .add(Blocks.DEEPSLATE_BRICKS, 45).add(Blocks.POLISHED_DEEPSLATE, 20).add(Blocks.DEEPSLATE_TILES, 20)
@@ -521,12 +528,11 @@ public record DwarvenPlan(Header header, int pathLength, int pathDrop, boolean c
             return;
         }
         String id = Wonder.DWARVEN_KINGDOM.id();
-        p.spawnGuardianBoss(WonderGuardians.THRAIN, id, -1, 0, -67);
-        int[][] guards = {{-3, -62}, {2, -62}, {-3, -70}, {2, -70}};
-        for (int[] g : guards) {
-            p.spawnEliteGuard(WonderGuardians.FORGE_GUARD, id, g[0], 0, g[1]);
+        p.spawnGuardianBoss(WonderGuardians.THRAIN, id, THRAIN_POST[0], THRAIN_POST[1], THRAIN_POST[2]);
+        for (int[] g : GUARD_POSTS) {
+            p.spawnEliteGuard(WonderGuardians.FORGE_GUARD, id, g[0], g[1], g[2]);
         }
-        p.spawnEliteGuard(WonderGuardians.RUNE_EVOKER, id, -1, 0, -72);
+        p.spawnEliteGuard(WonderGuardians.RUNE_EVOKER, id, KEEPER_POST[0], KEEPER_POST[1], KEEPER_POST[2]);
         var professions = java.util.List.of(VillagerProfession.TOOLSMITH, VillagerProfession.ARMORER, VillagerProfession.WEAPONSMITH);
         int[][] smiths = {{FOUNDRY_MAX_X - 2, -23}, {FOUNDRY_MAX_X - 2, -35}, {24, FOUNDRY_FRONT - 2}};
         for (int i = 0; i < smiths.length; i++) {
