@@ -13,7 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.ChunkPos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -143,15 +142,12 @@ final class GuardianUpdate {
         return post;
     }
 
-    /** The Dwarven Kingdom whose structure reaches the chunk of {@code pos}, or null. */
+    /** The Dwarven Kingdom around {@code pos}, or null. */
     private static DwarvenPlan plan(ServerLevel level, BlockPos pos) {
-        ChunkPos chunk = ChunkPos.containing(pos);
-        for (var start : level.structureManager().startsForStructure(chunk.x(), chunk.z(),
-                s -> s instanceof WonderStructure)) {
-            for (var piece : start.getPieces()) {
-                if (piece instanceof PlannedPiece planned && planned.plan() instanceof DwarvenPlan plan) {
-                    return plan;
-                }
+        var start = level.structureManager().getStructureWithPieceAt(pos, s -> s.value() instanceof WonderStructure);
+        for (var piece : start.getPieces()) {
+            if (piece instanceof PlannedPiece planned && planned.plan() instanceof DwarvenPlan plan) {
+                return plan;
             }
         }
         return null;
