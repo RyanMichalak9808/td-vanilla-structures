@@ -12,6 +12,7 @@ missing for one of them usually belongs to another. No bundle version was skippe
 
 | Bundle | Expeditions | Vast Structures | TD Core | Update |
 |---|---|---|---|---|
+| 1.4.13 | 1.4.12 | 1.1.9 | 1.4.12 | Light Reading |
 | 1.4.12 | 1.4.11 | 1.1.8 | 1.4.11 | Every Cliff |
 | 1.4.11 | 1.4.10 | 1.1.7 | 1.4.10 | One Jar |
 | 1.4.10 | 1.4.9 | 1.1.6 | 1.4.9 | Clean Stop |
@@ -29,6 +30,19 @@ missing for one of them usually belongs to another. No bundle version was skippe
 | 1.3.4 | 1.3.4 | 1.0.4, later 1.0.5 | 1.3.0 | First all-in-one jar |
 
 Before bundle 1.3.4 the mods were only released as separate jars.
+
+## 2026-12-29: Bundle 1.4.13 – Light Reading (TD Core 1.4.12, Expeditions 1.4.12, Vast Structures 1.1.9)
+
+### Fixed
+- **The wonder search no longer fills the memory in worlds with a lot of generated land** (new in 1.4.12: "Java heap
+  space" in `Could not read chunk`). To see which chunks exist, it read one chunk in every 256 x 256 blocks, and with
+  Intercooler each read loaded a whole region into memory. It now goes by the names of the region files and opens none.
+  A region (512 x 512 blocks) that is only partly generated therefore counts as generated.
+
+### Notes
+- The search progress saved by 1.4.12 is kept, and so are all found sites.
+- Compiled for both Minecraft versions, but not tested.
+- Jars: `releases/1.4.13/26.2-26.3/`. 1.4.12 moved to `releases/archived releases/1.4.12/`; do not use it with a large world.
 
 ## 2026-12-29: Bundle 1.4.12 – Every Cliff (TD Core 1.4.11, Expeditions 1.4.11, Vast Structures 1.1.8)
 
