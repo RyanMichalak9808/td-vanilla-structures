@@ -124,6 +124,11 @@ project(':td-expeditions') {
     test {
         useJUnitPlatform()
         // ./gradlew :td-expeditions:test -Ptd.dumpDir=<dir> dumps each structure's blocks for visual review.
+        if (project.hasProperty('td.recordPlans')) {
+            systemProperty 'td.recordPlans', 'true'
+            testLogging.showStandardStreams = true
+            outputs.upToDateWhen { false }
+        }
         if (project.hasProperty('td.dumpDir')) {
             systemProperty 'td.dumpDir', project.property('td.dumpDir')
             outputs.upToDateWhen { false }

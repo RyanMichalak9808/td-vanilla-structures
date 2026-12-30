@@ -55,13 +55,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The One-Per-World Wonders: placement, clue books, vault loot and the guardian wave rules.
  */
 class WonderTest {
-    private static final int CX = 8, CZ = 8;
+    static final int CX = 8, CZ = 8;
     private static final int SEA = 63;
 
     @BeforeAll
     static void bootstrap() {
-        TestWorld.bootstrap();
-        WonderPlans.register();
+        TestWorld.registerPlans();
     }
 
     // ------------------------------------------------------------------------------------------------

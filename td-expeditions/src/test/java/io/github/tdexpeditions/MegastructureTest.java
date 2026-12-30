@@ -41,8 +41,8 @@ class MegastructureTest {
 
     @BeforeAll
     static void bootstrap() {
-        TestWorld.bootstrap();
-        io.github.tdexpeditions.world.mega.ExpeditionMegaStructures.register();
+        TestWorld.registerPlans();
+
     }
 
     /** A steep mountain rising north of the start chunk; a long slope falls away south to the village site. */
@@ -92,7 +92,7 @@ class MegastructureTest {
         }
     }
 
-    private static Optional<StructurePlan> plan(Megastructure kind, IntBinaryOperator terrain) {
+    static Optional<StructurePlan> plan(Megastructure kind, IntBinaryOperator terrain) {
         TerrainSampler sampler = new TerrainSampler() {
             @Override
             public int surfaceY(int x, int z) {

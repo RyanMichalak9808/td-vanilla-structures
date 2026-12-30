@@ -62,6 +62,19 @@ final class TestWorld {
         bootstrapped = true;
     }
 
+    private static boolean plans;
+
+    /** Registers the loaders of all planned structures, once for all test classes. */
+    static synchronized void registerPlans() {
+        bootstrap();
+        if (plans) {
+            return;
+        }
+        io.github.tdexpeditions.world.wonder.WonderPlans.register();
+        io.github.tdexpeditions.world.mega.ExpeditionMegaStructures.register();
+        plans = true;
+    }
+
     private static List<Holder<Block>> holders(Block... blocks) {
         return Arrays.stream(blocks).map(BuiltInRegistries.BLOCK::wrapAsHolder).toList();
     }
