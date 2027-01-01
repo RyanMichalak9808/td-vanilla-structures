@@ -7,9 +7,8 @@ Fabric mods for Minecraft 26.2 and 26.3, Java 25, no mappings. Versions are in `
 - Release: `python3 tools/package-release.py`, then `tools/check-merged-jar.py`. Each bundle gets a row in CHANGELOG.md's "Which version is which" table.
 - `tools/merge_versions.py` is the same file as in the TTD repo; keep them in step.
 
-## Modules
-- `td-core/`: shared code, wonder search (`UniqueStructures`, `SearchPause`, `AreaSearch`), TTD hooks by reflection (`TerrainDiffusionCompat`).
-- `td-vast-structures/`, `td-expeditions/`: the two mods. `td-bundle/`: both in one jar.
+## Where things are
+Read `CODE_MAP.md` first: which files to open for which change, key couplings, and what not to reread.
 
 ## Traps
 - `ReleasedPlansTest` compares every released structure plan block by block. To change a plan, keep the old class as `<Name>PlanV<n>`; see `WORLD_SAFETY.md`.
